@@ -1,0 +1,752 @@
+.checkin-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.content {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+}
+
+// Event Selector Card
+.event-selector-card {
+  .full-width {
+    width: 100%;
+  }
+
+  .event-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    mat-chip {
+      font-size: 11px;
+      height: 24px;
+
+      &.status-ongoing {
+        background: #4caf50;
+        color: white;
+      }
+
+      &.status-upcoming {
+        background: #2196f3;
+        color: white;
+      }
+
+      &.status-finished {
+        background: #757575;
+        color: white;
+      }
+    }
+  }
+}
+
+// Summary Card
+.summary-card {
+  .time-remaining {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #fff3e0;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    color: #e65100;
+    font-weight: 600;
+
+    mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border-radius: 12px;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: transform 0.2s;
+
+      &:hover {
+        transform: translateY(-4px);
+      }
+
+      &.total {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      &.started {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      }
+
+      &.finished {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      }
+
+      &.dnf {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      }
+
+      &.late {
+        background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+      }
+
+      &.pending {
+        background: linear-gradient(135deg, #9e9e9e 0%, #bdbdbd 100%);
+      }
+
+      mat-icon {
+        font-size: 36px;
+        width: 36px;
+        height: 36px;
+      }
+
+      .summary-data {
+        display: flex;
+        flex-direction: column;
+
+        .number {
+          font-size: 32px;
+          font-weight: 700;
+          line-height: 1;
+        }
+
+        .label {
+          font-size: 12px;
+          opacity: 0.9;
+          margin-top: 6px;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+      }
+    }
+  }
+
+  // Control Points Summary
+  .control-points-summary {
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+
+      mat-icon {
+        color: #667eea;
+      }
+    }
+
+    .control-list {
+      display: grid;
+      gap: 12px;
+
+      .control-item {
+        padding: 16px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &:hover {
+          background: #e3f2fd;
+        }
+
+        &.selected {
+          border-color: #667eea;
+          background: #f0f4ff;
+        }
+
+        .control-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+
+          .control-name {
+            font-weight: 600;
+            color: #333;
+          }
+
+          mat-chip {
+            font-size: 11px;
+            height: 24px;
+
+            &.type-start {
+              background: #4caf50;
+              color: white;
+            }
+
+            &.type-control {
+              background: #2196f3;
+              color: white;
+            }
+
+            &.type-finish {
+              background: #f44336;
+              color: white;
+            }
+          }
+        }
+
+        .control-progress {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          mat-progress-bar {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+          }
+
+          .progress-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+            min-width: 60px;
+            text-align: right;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Loading Card
+.loading-card {
+  mat-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+
+    mat-spinner {
+      margin-bottom: 16px;
+    }
+
+    p {
+      color: #666;
+      font-size: 14px;
+    }
+  }
+}
+
+// Check-in Card
+.checkin-card {
+  .method-selector {
+    width: 100%;
+    margin-bottom: 24px;
+
+    mat-button-toggle {
+      flex: 1;
+
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  // Select Method
+  .select-method {
+    .full-width {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .riders-list {
+      max-height: 500px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+
+      .rider-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        border-bottom: 1px solid #e0e0e0;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        &:hover {
+          background: #f8f9fa;
+        }
+
+        .rider-avatar {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          mat-icon {
+            color: white;
+            font-size: 28px;
+            width: 28px;
+            height: 28px;
+          }
+        }
+
+        .rider-info {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+
+          .rider-name {
+            font-weight: 600;
+            color: #333;
+          }
+
+          .rider-number {
+            font-size: 12px;
+            color: #999;
+            font-family: monospace;
+          }
+        }
+
+        mat-chip {
+          font-size: 11px;
+          height: 24px;
+
+          &.status-registered {
+            background: #e0e0e0;
+            color: #666;
+          }
+
+          &.status-started {
+            background: #2196f3;
+            color: white;
+          }
+
+          &.status-finished {
+            background: #4caf50;
+            color: white;
+          }
+
+          &.status-dnf {
+            background: #f44336;
+            color: white;
+          }
+        }
+      }
+    }
+  }
+
+  // Manual Method
+  .manual-method {
+    .full-width {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    button {
+      width: 100%;
+
+      mat-spinner {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  // QR Method
+  .qr-method {
+    .qr-scanner {
+      position: relative;
+      text-align: center;
+      margin-bottom: 16px;
+
+      video {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 12px;
+        background: #000;
+      }
+
+      .scanner-overlay {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: 400px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+
+        .scanner-frame {
+          width: 200px;
+          height: 200px;
+          border: 3px solid #4caf50;
+          border-radius: 12px;
+          box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+        }
+      }
+    }
+
+    button {
+      width: 100%;
+
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  // Selfie Section
+  .selfie-section {
+    margin: 24px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+
+    h3 {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    button {
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+
+    .selfie-preview {
+      position: relative;
+      display: inline-block;
+      margin-top: 16px;
+
+      img {
+        max-width: 200px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .remove-btn {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: white;
+        color: #f44336;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+    }
+  }
+
+  // GPS Status
+  .gps-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #e8f5e9;
+    border-radius: 12px;
+    margin-top: 16px;
+    color: #2e7d32;
+    font-size: 12px;
+    font-family: monospace;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+// Empty Card
+.empty-card {
+  mat-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    text-align: center;
+
+    mat-icon {
+      font-size: 80px;
+      width: 80px;
+      height: 80px;
+      color: #ccc;
+      margin-bottom: 24px;
+    }
+
+    h3 {
+      margin: 0 0 12px 0;
+      color: #333;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+      color: #666;
+      font-size: 16px;
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .content {
+    padding: 16px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .method-selector {
+    mat-button-toggle {
+      font-size: 12px;
+
+      mat-icon {
+        margin-right: 4px;
+      }
+    }
+  }
+
+  .riders-list {
+    .rider-item {
+      flex-wrap: wrap;
+
+      .rider-avatar {
+        width: 40px;
+        height: 40px;
+
+        mat-icon {
+          font-size: 24px;
+          width: 24px;
+          height: 24px;
+        }
+      }
+
+      mat-chip {
+        order: 3;
+        width: 100%;
+        margin-top: 8px;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .control-item {
+    .control-header {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 8px;
+    }
+  }
+}
+.rider-card {
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: all 0.3s ease;
+
+  &.checked-in {
+    border-color: #4caf50;
+    background-color: #f1f8f4;
+  }
+
+  &.can-check-in {
+    border-color: #2196f3;
+    
+    &:hover {
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.rider-info {
+  margin-bottom: 12px;
+}
+
+.rider-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.rider-number {
+  font-weight: bold;
+  font-size: 1.2em;
+  color: #2196f3;
+}
+
+.rider-name {
+  font-size: 1.1em;
+  font-weight: 500;
+}
+
+.rider-progress {
+  margin: 8px 0;
+}
+
+.progress-text {
+  font-size: 0.9em;
+  color: #666;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background-color: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4caf50, #8bc34a);
+  transition: width 0.3s ease;
+}
+
+.checkin-status {
+  margin: 12px 0;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 0.9em;
+  font-weight: 500;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.checked-in-badge {
+  background-color: #4caf50;
+  color: white;
+}
+
+.pending-badge {
+  background-color: #ff9800;
+  color: white;
+}
+
+.checkin-details {
+  margin-top: 8px;
+  padding-left: 8px;
+}
+
+.checkin-time {
+  font-weight: 600;
+  color: #333;
+}
+
+.time-elapsed {
+  font-size: 0.85em;
+  color: #666;
+  font-style: italic;
+}
+
+.last-checkin {
+  margin-top: 6px;
+  padding: 6px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  
+  small {
+    color: #666;
+  }
+}
+
+.rider-status {
+  margin-top: 8px;
+}
+
+.status-registered {
+  background-color: #2196f3;
+  color: white;
+}
+
+.status-started {
+  background-color: #ff9800;
+  color: white;
+}
+
+.status-finished {
+  background-color: #4caf50;
+  color: white;
+}
+
+.status-dnf {
+  background-color: #f44336;
+  color: white;
+}
+
+.rider-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  button {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 1em;
+
+  &:focus {
+    outline: none;
+    border-color: #2196f3;
+  }
+}

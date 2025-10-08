@@ -1,0 +1,92 @@
+<div class="control-point-dialog">
+  <h2 mat-dialog-title>{{ title }}</h2>
+  
+  <mat-dialog-content>
+    <form [formGroup]="controlPointForm">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Control Point Name</mat-label>
+        <input matInput formControlName="name" placeholder="e.g., Water Station 1" required>
+        <mat-icon matPrefix>place</mat-icon>
+        <mat-error *ngIf="controlPointForm.get('name')?.hasError('required')">
+          Name is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type" required>
+          <mat-option *ngFor="let type of controlPointTypes" [value]="type.value">
+            {{ type.label }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matPrefix>flag</mat-icon>
+        <mat-error *ngIf="controlPointForm.get('type')?.hasError('required')">
+          Type is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Sequence Number</mat-label>
+        <input matInput type="number" formControlName="sequence" required>
+        <mat-icon matPrefix>format_list_numbered</mat-icon>
+        <mat-hint>Order in which riders will pass through this point</mat-hint>
+        <mat-error *ngIf="controlPointForm.get('sequence')?.hasError('required')">
+          Sequence is required
+        </mat-error>
+      </mat-form-field>
+
+      <div class="location-header">
+        <h4>Location</h4>
+        <button mat-raised-button type="button" (click)="getCurrentLocation()">
+          <mat-icon>my_location</mat-icon>
+          Use Current Location
+        </button>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Latitude</mat-label>
+          <input matInput type="number" formControlName="latitude" step="0.000001" required>
+          <mat-error *ngIf="controlPointForm.get('latitude')?.hasError('required')">
+            Required
+          </mat-error>
+          <mat-error *ngIf="controlPointForm.get('latitude')?.hasError('min') || controlPointForm.get('latitude')?.hasError('max')">
+            Must be between -90 and 90
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Longitude</mat-label>
+          <input matInput type="number" formControlName="longitude" step="0.000001" required>
+          <mat-error *ngIf="controlPointForm.get('longitude')?.hasError('required')">
+            Required
+          </mat-error>
+          <mat-error *ngIf="controlPointForm.get('longitude')?.hasError('min') || controlPointForm.get('longitude')?.hasError('max')">
+            Must be between -180 and 180
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Distance from Start (km)</mat-label>
+        <input matInput type="number" formControlName="distanceFromStart" step="0.1" required>
+        <mat-icon matPrefix>straighten</mat-icon>
+        <mat-error *ngIf="controlPointForm.get('distanceFromStart')?.hasError('required')">
+          Distance is required
+        </mat-error>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()">Cancel</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="save()"
+      [disabled]="controlPointForm.invalid || saving">
+      <mat-spinner *ngIf="saving" diameter="20"></mat-spinner>
+      <span *ngIf="!saving">{{ isEditMode ? 'Update' : 'Add' }} Control Point</span>
+    </button>
+  </mat-dialog-actions>
+</div>

@@ -1,0 +1,69 @@
+<div class="clubs-container">
+  <mat-toolbar color="primary">
+    <button mat-icon-button [routerLink]="['/dashboard']">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span>Clubs</span>
+    <span class="spacer"></span>
+    <button mat-raised-button color="accent" (click)="openCreateDialog()" *ngIf="isGlobalAdmin">
+      <mat-icon>add</mat-icon>
+      Create Club
+    </button>
+  </mat-toolbar>
+
+  <div class="content">
+    <div *ngIf="loading" class="loading">
+      <mat-spinner></mat-spinner>
+    </div>
+
+    <div *ngIf="!loading && clubs.length === 0" class="empty-state">
+      <mat-icon>groups</mat-icon>
+      <h2>No Clubs Found</h2>
+      <p>Get started by creating your first club</p>
+      <button mat-raised-button color="primary" (click)="openCreateDialog()" *ngIf="isGlobalAdmin">
+        Create Club
+      </button>
+    </div>
+
+    <div *ngIf="!loading && clubs.length > 0" class="clubs-grid">
+      <mat-card *ngFor="let club of clubs" class="club-card" (click)="viewClub(club)">
+        <div class="club-header">
+          <img *ngIf="club.logo" [src]="getLogoUrl(club)" alt="{{ club.name }}" class="club-logo">
+          <div *ngIf="!club.logo" class="club-logo-placeholder">
+            <mat-icon>groups</mat-icon>
+          </div>
+        </div>
+        
+        <mat-card-content>
+          <h2>{{ club.name }}</h2>
+          <p class="slogan" *ngIf="club.slogan">{{ club.slogan }}</p>
+          <p class="location" *ngIf="club.location">
+            <mat-icon>place</mat-icon>
+            {{ club.location }}
+          </p>
+          
+          <div class="stats">
+            <div class="stat">
+              <mat-icon>admin_panel_settings</mat-icon>
+              <span>{{ club.admins?.length || 0 }} Admins</span>
+            </div>
+            <div class="stat">
+              <mat-icon>people</mat-icon>
+              <span>{{ club.volunteers?.length || 0 }} Volunteers</span>
+            </div>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <button mat-button color="primary" (click)="viewClub(club); $event.stopPropagation()">
+            View Details
+          </button>
+          <button mat-button color="warn" (click)="deleteClub(club); $event.stopPropagation()" 
+                  *ngIf="isGlobalAdmin">
+            Delete
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+</div>

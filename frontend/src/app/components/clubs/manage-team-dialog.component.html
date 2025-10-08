@@ -1,0 +1,65 @@
+<div class="manage-team-dialog">
+  <h2 mat-dialog-title>{{ title }}</h2>
+  
+  <mat-dialog-content>
+    <div class="search-section">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Search Users</mat-label>
+        <input matInput [(ngModel)]="searchTerm" placeholder="Search by name or email">
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <div class="selection-actions">
+        <button mat-button (click)="selectAll()">Select All</button>
+        <button mat-button (click)="deselectAll()">Deselect All</button>
+        <span class="selected-count">{{ selectedUsers.length }} selected</span>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <div *ngIf="!loading && filteredUsers.length === 0" class="empty-state">
+      <mat-icon>person_off</mat-icon>
+      <p>{{ searchTerm ? 'No users found matching your search' : 'All users have been added' }}</p>
+    </div>
+
+    <div *ngIf="!loading && filteredUsers.length > 0" class="users-list">
+      <mat-card 
+        *ngFor="let user of filteredUsers" 
+        class="user-card"
+        [class.selected]="isSelected(user.id)"
+        (click)="toggleUserSelection(user.id)">
+        <mat-card-content>
+          <mat-checkbox 
+            [checked]="isSelected(user.id)"
+            (click)="$event.stopPropagation()"
+            (change)="toggleUserSelection(user.id)">
+          </mat-checkbox>
+          
+          <div class="user-info">
+            <h4>{{ user.firstName }} {{ user.lastName }}</h4>
+            <p class="email">{{ user.email }}</p>
+            <p class="phone" *ngIf="user.phone">
+              <mat-icon>phone</mat-icon>
+              {{ user.phone }}
+            </p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()">Cancel</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="addSelectedUsers()"
+      [disabled]="selectedUsers.length === 0 || saving">
+      <mat-spinner *ngIf="saving" diameter="20"></mat-spinner>
+      <span *ngIf="!saving">Add {{ selectedUsers.length }} User(s)</span>
+    </button>
+  </mat-dialog-actions>
+</div>

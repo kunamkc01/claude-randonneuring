@@ -1,0 +1,141 @@
+
+
+<div class="rider-details-dialog">
+  <h2 mat-dialog-title>
+    <mat-icon>person</mat-icon>
+    Rider Details
+  </h2>
+  
+  <mat-dialog-content>
+    <div *ngIf="loading" class="loading">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <div *ngIf="!loading && rider" class="rider-content">
+      <!-- Profile Section -->
+      <div class="profile-section">
+        <div class="avatar">
+          <mat-icon>person</mat-icon>
+        </div>
+        <div class="profile-info">
+          <h3>{{ rider.Rider.firstName }}, {{ rider.Rider.lastName }} </h3>
+          <p class="role" *ngIf="rider.role">{{ rider.role }}</p>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="info-section">
+        <h4>
+          <mat-icon>contact_mail</mat-icon>
+          Contact Information
+        </h4>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Email</label>
+            <div class="value-with-copy">
+              <span>{{ rider.Rider.email }}</span>
+              <button mat-icon-button (click)="copyToClipboard(rider.email, 'Email')">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="info-item" *ngIf="rider.phone">
+            <label>Phone</label>
+            <div class="value-with-copy">
+              <span>{{ rider.phone }}</span>
+              <button mat-icon-button (click)="copyToClipboard(rider.phone, 'Phone')">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="info-section" *ngIf="rider.Rider.emergencyContact || rider.Rider.emergencyPhone">
+        <h4>
+          <mat-icon>emergency</mat-icon>
+          Emergency Contact
+        </h4>
+        <div class="info-grid">
+          <div class="info-item" *ngIf="rider.Rider.emergencyContact">
+            <label>Contact Name</label>
+            <div class="value-with-copy">
+              <span>{{ rider.Rider.emergencyContact }}</span>
+              <button mat-icon-button (click)="copyToClipboard(rider.Rider.emergencyContact, 'Emergency Contact')">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="info-item" *ngIf="rider.Rider.emergencyPhone">
+            <label>Emergency Phone</label>
+            <div class="value-with-copy">
+              <span>{{ rider.Rider.emergencyPhone }}</span>
+              <button mat-icon-button (click)="copyToClipboard(rider.Rider.emergencyPhone, 'Emergency Phone')">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Information -->
+      <div class="info-section" *ngIf="rider.Rider.riderNumber || rider.Rider.checkInTime || rider.Rider.status">
+        <h4>
+          <mat-icon>event</mat-icon>
+          Event Information
+        </h4>
+        <div class="info-grid">
+          <div class="info-item" *ngIf="rider.Rider.riderNumber">
+            <label>Bib Number</label>
+            <span class="bib-badge">{{ rider.Rider.riderNumber }}</span>
+          </div>
+
+          <div class="info-item" *ngIf="rider.checkInTime">
+            <label>Check-in Time</label>
+            <span>{{ rider.checkInTime | date:'medium' }}</span>
+          </div>
+
+          <div class="info-item" *ngIf="rider.status">
+            <label>Status</label>
+            <mat-chip 
+              [color]="rider.status === 'finished' ? 'accent' : rider.status === 'dnf' ? 'warn' : 'primary'">
+              {{ rider.status | uppercase }}
+            </mat-chip>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Information -->
+      <div class="info-section" *ngIf="rider.Rider.address || rider.Rider.dateOfBirth || rider.Rider.medicalInfo">
+        <h4>
+          <mat-icon>info</mat-icon>
+          Additional Information
+        </h4>
+        <div class="info-grid">
+          <div class="info-item" *ngIf="rider.Rider.address">
+            <label>Address</label>
+            <span>{{ rider.Rider.address }}</span>
+          </div>
+
+          <div class="info-item" *ngIf="rider.Rider.dateOfBirth">
+            <label>Date of Birth</label>
+            <span>{{ rider.Rider.dateOfBirth | date:'mediumDate' }}</span>
+          </div>
+
+          <div class="info-item full-width" *ngIf="rider.Rider.medicalInfo">
+            <label>Medical Information</label>
+            <span class="medical-info">{{ rider.Rider.medicalInfo }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()">Close</button>
+  </mat-dialog-actions>
+</div>
+

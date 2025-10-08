@@ -1,0 +1,60 @@
+
+<div class="events-container">
+  <mat-toolbar color="primary">
+    <button mat-icon-button [routerLink]="['/dashboard']">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span>Events</span>
+    <span class="spacer"></span>
+    <button mat-raised-button color="accent" (click)="createEvent()" *ngIf="canCreateEvent">
+      <mat-icon>add</mat-icon>
+      Create Event
+    </button>
+  </mat-toolbar>
+
+  <div class="content">
+    <div *ngIf="loading" class="loading">
+      <mat-spinner></mat-spinner>
+    </div>
+
+    <div *ngIf="!loading && events.length === 0" class="empty-state">
+      <mat-icon>event_busy</mat-icon>
+      <h2>No Events Found</h2>
+      <p>Create your first event to get started</p>
+      <button mat-raised-button color="primary" (click)="createEvent()" *ngIf="canCreateEvent">
+        Create Event
+      </button>
+    </div>
+
+    <div *ngIf="!loading && events.length > 0" class="events-grid">
+      <mat-card *ngFor="let event of events" class="event-card" (click)="viewEvent(event)">
+        <div class="event-image" [style.background-image]="event.picture ? 'url(' + getPictureUrl(event) + ')' : 'none'">
+          <mat-chip class="status-chip" [color]="getEventStatus(event) === 'ongoing' ? 'accent' : 'primary'">
+            {{ getEventStatus(event) | uppercase }}
+          </mat-chip>
+        </div>
+
+        <mat-card-content>
+          <h3>{{ event.name }}</h3>
+          <p class="club-name">{{ event.Club?.name }}</p>
+          
+          <div class="event-info">
+            <p>
+              <mat-icon>straighten</mat-icon>
+              {{ event.distance }} {{ event.distanceUnit }}
+            </p>
+            <p>
+              <mat-icon>schedule</mat-icon>
+              {{ event.startTime | date:'short' }}
+            </p>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <button mat-button color="primary">View Details</button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+</div>
+

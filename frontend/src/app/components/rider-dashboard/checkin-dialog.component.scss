@@ -1,0 +1,311 @@
+.checkin-dialog {
+  min-width: 500px;
+  max-width: 600px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    mat-icon {
+      color: #667eea;
+    }
+  }
+
+  mat-dialog-content {
+    padding: 20px;
+    max-height: 70vh;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0 16px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+
+    mat-icon {
+      color: #667eea;
+    }
+  }
+
+  mat-divider {
+    margin: 24px 0;
+  }
+
+  .method-selector {
+    width: 100%;
+    margin-bottom: 24px;
+
+    mat-button-toggle {
+      flex: 1;
+      
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .gps-section {
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+
+    .loading-gps {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+
+      span {
+        color: #666;
+      }
+    }
+
+    .gps-data {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+
+      .gps-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+
+        mat-icon {
+          font-size: 32px;
+          width: 32px;
+          height: 32px;
+          color: #ff9800;
+
+          &.accurate {
+            color: #4caf50;
+          }
+        }
+
+        .coords {
+          margin: 0;
+          font-family: monospace;
+          font-size: 14px;
+          color: #333;
+          font-weight: 600;
+        }
+
+        .accuracy {
+          margin: 4px 0 0 0;
+          font-size: 12px;
+          color: #666;
+        }
+
+        .warning-text {
+          margin: 4px 0 0 0;
+          font-size: 12px;
+          color: #ff9800;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+
+  .manual-checkin {
+    .selfie-capture {
+      .selfie-options {
+        text-align: center;
+        padding: 24px;
+
+        button {
+          margin: 8px;
+          
+          mat-icon {
+            margin-right: 8px;
+          }
+        }
+
+        .or-divider {
+          margin: 16px 0;
+          color: #999;
+          font-style: italic;
+        }
+      }
+
+      .camera-container {
+        position: relative;
+        text-align: center;
+
+        video {
+          width: 100%;
+          max-width: 400px;
+          border-radius: 12px;
+          background: #000;
+        }
+
+        .camera-controls {
+          position: absolute;
+          bottom: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 16px;
+          align-items: center;
+
+          button {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+          }
+        }
+      }
+    }
+
+    .selfie-preview {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+
+      img {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .remove-selfie {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: white;
+        color: #f44336;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+    }
+  }
+
+  .qr-checkin {
+    .qr-scanner-container {
+      text-align: center;
+      padding: 24px;
+
+      .instruction {
+        color: #666;
+        margin-bottom: 16px;
+      }
+
+      button mat-icon {
+        margin-right: 8px;
+      }
+
+      .qr-scanner {
+        position: relative;
+
+        video {
+          width: 100%;
+          max-width: 400px;
+          border-radius: 12px;
+          background: #000;
+        }
+
+        .scanner-overlay {
+          position: absolute;
+          top: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 100%;
+          max-width: 400px;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+
+          .scanner-frame {
+            width: 200px;
+            height: 200px;
+            border: 3px solid #4caf50;
+            border-radius: 12px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+          }
+        }
+
+        button {
+          margin-top: 16px;
+        }
+      }
+    }
+
+    .qr-success {
+      text-align: center;
+      padding: 24px;
+      background: #e8f5e9;
+      border-radius: 12px;
+
+      mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+        color: #4caf50;
+      }
+
+      p {
+        margin: 12px 0 0 0;
+        color: #2e7d32;
+        font-weight: 600;
+      }
+
+      .qr-data {
+        font-family: monospace;
+        font-size: 12px;
+        color: #666;
+      }
+    }
+  }
+
+  .control-point-info {
+    h3 {
+      margin-top: 24px;
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 12px;
+
+      .info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+
+        mat-icon {
+          color: #667eea;
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+
+        span {
+          color: #666;
+          font-size: 14px;
+        }
+      }
+    }
+  }
+
+  mat-dialog-actions {
+    padding: 16px 24px;
+
+    button mat-spinner {
+      display: inline-block;
+      margin-right: 8px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .checkin-dialog {
+    min-width: unset;
+    width: 100%;
+  }
+}

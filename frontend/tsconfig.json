@@ -1,0 +1,49 @@
+// frontend/tsconfig.json
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "baseUrl": "./",
+    "outDir": "./dist/out-tsc",
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "sourceMap": true,
+    "declaration": false,
+    "downlevelIteration": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "node",
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "useDefineForClassFields": false,
+    "lib": [
+      "ES2022",
+      "dom"
+    ],
+    "paths": {
+      "@/models": ["src/app/models/index.ts"],
+      "@/models/*": ["src/app/models/*"],
+      "@/services": ["src/app/services/index.ts"],
+      "@/services/*": ["src/app/services/*"],
+      "@/components": ["src/app/components/index.ts"],
+      "@/components/*": ["src/app/components/*"],
+      "@/guards": ["src/app/guards/index.ts"],
+      "@/guards/*": ["src/app/guards/*"],
+      "@/interceptors": ["src/app/interceptors/index.ts"],
+      "@/interceptors/*": ["src/app/interceptors/*"],
+      "@/pipes": ["src/app/pipes/index.ts"],
+      "@/pipes/*": ["src/app/pipes/*"],
+      "@/environments": ["src/environments/index.ts"],
+      "@/environments/*": ["src/environments/*"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}

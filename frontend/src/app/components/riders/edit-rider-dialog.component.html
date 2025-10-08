@@ -1,0 +1,23 @@
+<div class="edit-rider-dialog">
+  <h2 mat-dialog-title>Edit Rider</h2>
+  
+  <mat-dialog-content>
+    <form [formGroup]="riderForm">
+      <!-- Same fields as create-rider-dialog, except PIN field -->
+      <!-- Copy the form fields from create-rider-dialog.component.html -->
+      <!-- Remove the PIN field -->
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()">Cancel</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="save()"
+      [disabled]="riderForm.invalid || saving">
+      <mat-spinner *ngIf="saving" diameter="20"></mat-spinner>
+      <span *ngIf="!saving">Update Rider</span>
+    </button>
+  </mat-dialog-actions>
+</div>

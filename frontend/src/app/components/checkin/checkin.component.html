@@ -1,0 +1,347 @@
+<div class="checkin-container">
+  <mat-toolbar color="primary">
+    <button mat-icon-button [routerLink]="['/dashboard']">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span>Volunteer Check-in</span>
+    <span class="spacer"></span>
+    <button mat-icon-button (click)="loadEventData()" *ngIf="selectedEvent">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div class="content">
+    <!-- Event Selector -->
+    <mat-card class="event-selector-card">
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Select Event</mat-label>
+          <mat-select [(value)]="selectedEvent" (selectionChange)="selectEvent($event.value)">
+            <mat-option *ngFor="let event of events" [value]="event">
+              <div class="event-option">
+                <span>{{ event.name }}</span>
+                <mat-chip [class]="'status-' + getEventStatus()">
+                  {{ getEventStatus() | uppercase }}
+                </mat-chip>
+              </div>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Event Summary -->
+    <mat-card class="summary-card" *ngIf="selectedEvent && !loadingSummary">
+      <mat-card-header>
+        <mat-card-title>Event Summary</mat-card-title>
+        <mat-card-subtitle>{{ selectedEvent.name }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="time-remaining" *ngIf="getEventStatus() === 'ongoing'">
+          <mat-icon>timer</mat-icon>
+          <span>{{ getTimeRemaining() }}</span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item total">
+            <mat-icon>group</mat-icon>
+            <div class="summary-data">
+              <span class="number">{{ eventSummary.totalRiders }}</span>
+              <span class="label">Total Riders</span>
+            </div>
+          </div>
+
+          <div class="summary-item started">
+            <mat-icon>play_arrow</mat-icon>
+            <div class="summary-data">
+              <span class="number">{{ eventSummary.started }}</span>
+              <span class="label">Started</span>
+            </div>
+          </div>
+
+          <div class="summary-item finished">
+            <mat-icon>check_circle</mat-icon>
+            <div class="summary-data">
+              <span class="number">{{ eventSummary.finished }}</span>
+              <span class="label">Finished</span>
+            </div>
+          </div>
+
+          <div class="summary-item dnf">
+            <mat-icon>cancel</mat-icon>
+            <div class="summary-data">
+              <span class="number">{{ eventSummary.dnf }}</span>
+              <span class="label">DNF</span>
+            </div>
+          </div>
+
+          <div class="summary-item late" *ngIf="eventSummary.lateFinish > 0">
+            <mat-icon>schedule</mat-icon>
+            <div class="summary-data">
+              <span class="number">{{ eventSummary.lateFinish }}</span>
+              <span class="label">Late Finish</span>
+            </div>
+          </div>
+
+          <div class="summary-item pending">
+            <mat-icon>hourglass_empty</mat-icon>
+            <div class="summary-data">
+              <span class="number">{{ eventSummary.notStarted }}</span>
+              <span class="label">Not Started</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Control Points Summary -->
+        <div class="control-points-summary">
+          <h3>
+            <mat-icon>place</mat-icon>
+            Control Points Progress
+          </h3>
+          <div class="control-list">
+            <div *ngFor="let cp of controlPointsSummary" 
+                 class="control-item"
+                 [class.selected]="selectedControlPoint?.id === cp.id"
+                 (click)="selectControlPoint(cp)">
+              <div class="control-header">
+                <span class="control-name">{{ cp.name }}</span>
+                <mat-chip [class]="'type-' + cp.type">{{ cp.type | uppercase }}</mat-chip>
+              </div>
+              <div class="control-progress">
+                <mat-progress-bar 
+                  mode="determinate" 
+                  [value]="cp.percentage">
+                </mat-progress-bar>
+                <span class="progress-text">{{ cp.ridersCheckedIn }} / {{ eventSummary.totalRiders }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Loading Summary -->
+    <mat-card *ngIf="loadingSummary" class="loading-card">
+      <mat-card-content>
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading event data...</p>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Check-in Section -->
+    <mat-card class="checkin-card" *ngIf="selectedControlPoint">
+      <mat-card-header>
+        <mat-card-title>Check-in at: {{ selectedControlPoint.name }}</mat-card-title>
+        <mat-card-subtitle>Select check-in method</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <!-- Method Selector -->
+        <mat-button-toggle-group [(value)]="checkinMethod" class="method-selector">
+          <mat-button-toggle value="select">
+            <mat-icon>list</mat-icon>
+            Select Rider
+          </mat-button-toggle>
+          <mat-button-toggle value="manual">
+            <mat-icon>keyboard</mat-icon>
+            Manual Entry
+          </mat-button-toggle>
+          <mat-button-toggle value="qr" (click)="startQRScanner()">
+            <mat-icon>qr_code_scanner</mat-icon>
+            Scan QR
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <!-- Select Rider Method -->
+        <!-- Rider List with Checkin Status -->
+        <div class="riders-list" *ngIf="selectedControlPoint">
+          <h3>Select Rider to Check In at {{ selectedControlPoint.name }}</h3>
+          
+          <input 
+            type="text" 
+            [(ngModel)]="riderSearchTerm" 
+            (input)="filterRiders()"
+            placeholder="Search by number or name..."
+            class="search-input"
+          />
+
+          <div class="rider-cards">
+            <div 
+              *ngFor="let eventRider of filteredRiders" 
+              class="rider-card"
+              [class.checked-in]="hasCheckedIn(eventRider.Rider.id)"
+              [class.can-check-in]="!hasCheckedIn(eventRider.Rider.id)"
+            >
+              <div class="rider-info">
+                <div class="rider-header">
+                  <span class="rider-number">#{{ eventRider.Rider.riderNumber }}</span>
+                  <span class="rider-name">
+                    {{ eventRider.Rider.firstName }} {{ eventRider.Rider.lastName }}
+                  </span>
+                </div>
+                
+                <!-- Rider Progress -->
+                <div class="rider-progress">
+                  <span class="progress-text">
+                    Progress: {{ getRiderProgress(eventRider.Rider.id).completed }} / 
+                    {{ getRiderProgress(eventRider.Rider.id).total }} controls
+                  </span>
+                  <div class="progress-bar">
+                    <div 
+                      class="progress-fill" 
+                      [style.width.%]="getRiderProgress(eventRider.Rider.id).percentage"
+                    ></div>
+                  </div>
+                </div>
+
+                <!-- Current Control Point Status -->
+                <div class="checkin-status">
+                  <ng-container *ngIf="hasCheckedIn(eventRider.Rider.id)">
+                    <div class="status-badge checked-in-badge">
+                      <mat-icon>check_circle</mat-icon>
+                      <span>Checked In</span>
+                    </div>
+                    <div class="checkin-details">
+                      <div class="checkin-time">
+                        {{ formatCheckinTime(getRiderCheckin(eventRider.Rider.id).checkinTime) }}
+                      </div>
+                      <div class="time-elapsed">
+                        {{ getTimeSinceCheckin(getRiderCheckin(eventRider.Rider.id).checkinTime) }}
+                      </div>
+                    </div>
+                  </ng-container>
+                  
+                  <ng-container *ngIf="!hasCheckedIn(eventRider.Rider.id)">
+                    <div class="status-badge pending-badge">
+                      <mat-icon>schedule</mat-icon>
+                      <span>Not Checked In</span>
+                    </div>
+                    
+                    <!-- Show last checkin if exists -->
+                    <div class="last-checkin" *ngIf="getLastCheckin(eventRider.Rider.id) as lastCheckin">
+                      <small>
+                        Last: {{ lastCheckin.ControlPoint.name }} - 
+                        {{ formatCheckinTime(lastCheckin.checkinTime) }}
+                      </small>
+                    </div>
+                  </ng-container>
+                </div>
+
+                <!-- Status Badge -->
+                <div class="rider-status">
+                  <span class="status-badge" [ngClass]="'status-' + eventRider.status">
+                    {{ eventRider.status | uppercase }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="rider-actions">
+                <button 
+                  mat-raised-button 
+                  color="primary"
+                  *ngIf="!hasCheckedIn(eventRider.Rider.id)"
+                  (click)="performCheckin(eventRider.Rider.id)"
+                  [disabled]="loading"
+                >
+                  <mat-icon>check</mat-icon>
+                  Check In
+                </button>
+
+                <button 
+                  mat-stroked-button
+                  *ngIf="hasCheckedIn(eventRider.Rider.id)"
+                  disabled
+                >
+                  <mat-icon>check_circle</mat-icon>
+                  Already Checked In
+                </button>
+
+                <button 
+                  mat-button 
+                  color="warn"
+                  *ngIf="eventRider.status !== 'dnf'"
+                  (click)="markAsDNF(eventRider.id)"
+                >
+                  <mat-icon>cancel</mat-icon>
+                  Mark DNF
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Entry Method -->
+        <div *ngIf="checkinMethod === 'manual'" class="manual-method">
+          <form [formGroup]="checkinForm">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Rider Number</mat-label>
+              <input matInput formControlName="riderNumber" placeholder="e.g., R001" 
+                     (keyup.enter)="checkinByRiderNumber()">
+              <mat-icon matPrefix>badge</mat-icon>
+            </mat-form-field>
+          </form>
+
+          <button mat-raised-button color="primary" 
+                  (click)="checkinByRiderNumber()"
+                  [disabled]="loading || !checkinForm.value.riderNumber">
+            <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+            <span *ngIf="!loading">Check In</span>
+          </button>
+        </div>
+
+        <!-- QR Scanner Method -->
+        <div *ngIf="checkinMethod === 'qr' && qrScanning" class="qr-method">
+          <div class="qr-scanner">
+            <video #videoElement autoplay playsinline></video>
+            <div class="scanner-overlay">
+              <div class="scanner-frame"></div>
+            </div>
+          </div>
+          <button mat-raised-button (click)="stopQRScanner()">
+            <mat-icon>close</mat-icon>
+            Stop Scanner
+          </button>
+        </div>
+
+        <!-- Selfie Section (Optional) -->
+        <div class="selfie-section" *ngIf="selectedEvent?.requireSelfie">
+          <h3>Selfie (Optional)</h3>
+          
+          <div *ngIf="!selfiePreview">
+            <input #selfieInput type="file" accept="image/*" capture="user"
+                   (change)="onSelfieSelected($event)" style="display: none;">
+            <button mat-raised-button (click)="selfieInput.click()">
+              <mat-icon>camera_alt</mat-icon>
+              Take Photo
+            </button>
+          </div>
+
+          <div *ngIf="selfiePreview" class="selfie-preview">
+            <img [src]="selfiePreview" alt="Selfie">
+            <button mat-icon-button (click)="removeSelfie()" class="remove-btn">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- GPS Status -->
+        <div class="gps-status" *ngIf="currentLocation">
+          <mat-icon>my_location</mat-icon>
+          <span>GPS: {{ currentLocation.latitude | number:'1.6-6' }}, 
+                {{ currentLocation.longitude | number:'1.6-6' }}</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- No Control Point Selected -->
+    <mat-card class="empty-card" *ngIf="selectedEvent && !selectedControlPoint && !loadingSummary">
+      <mat-card-content>
+        <mat-icon>place</mat-icon>
+        <h3>Select a Control Point</h3>
+        <p>Choose a control point above to start checking in riders</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

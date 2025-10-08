@@ -1,0 +1,367 @@
+<div class="rider-dashboard">
+  <!-- Toolbar -->
+  <mat-toolbar color="primary" class="toolbar">
+    <mat-icon class="toolbar-icon">directions_bike</mat-icon>
+    <span class="toolbar-title">Rider Dashboard</span>
+    <span class="spacer"></span>
+    
+    <button mat-icon-button (click)="refreshData()" matTooltip="Refresh">
+      <mat-icon>refresh</mat-icon>
+    </button>
+    
+    <button mat-button [matMenuTriggerFor]="menu" class="user-menu">
+      <mat-icon>account_circle</mat-icon>
+      <span class="user-name">{{ rider?.firstName }} {{ rider?.lastName }}</span>
+      <mat-icon>arrow_drop_down</mat-icon>
+    </button>
+    
+    <mat-menu #menu="matMenu">
+      <button mat-menu-item disabled>
+        <mat-icon>badge</mat-icon>
+        <span>{{ rider?.riderNumber }}</span>
+      </button>
+      <button mat-menu-item disabled>
+        <mat-icon>phone</mat-icon>
+        <span>{{ rider?.phone }}</span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>exit_to_app</mat-icon>
+        <span>Logout</span>
+      </button>
+    </mat-menu>
+  </mat-toolbar>
+
+  <!-- Content -->
+  <div class="content">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-section">
+      <mat-spinner></mat-spinner>
+      <p>Loading your events...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && events.length === 0" class="empty-state">
+      <mat-icon>event_busy</mat-icon>
+      <h2>No Events Found</h2>
+      <p>You haven't been registered for any events yet.</p>
+      <p class="help-text">Contact your club administrator to register for events.</p>
+    </div>
+
+    <!-- Main Content -->
+    <div *ngIf="!loading && events.length > 0" class="main-content">
+      <!-- Event Selector -->
+      <mat-card class="event-selector-card">
+        <mat-card-content>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select Event</mat-label>
+            <mat-select [(value)]="selectedEvent" (selectionChange)="selectEvent($event.value)">
+              <mat-option *ngFor="let eventRider of events" [value]="eventRider.Event">
+                <div class="event-option">
+                  <span class="event-name">{{ eventRider.Event.name }}</span>
+                  <mat-chip [color]="getStatusColor(getEventStatus(eventRider.Event))" class="status-chip">
+                    {{ getEventStatus(eventRider.Event) | uppercase }}
+                  </mat-chip>
+                </div>
+                <div class="event-date">{{ eventRider.Event.startTime | date:'medium' }}</div>
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Event Overview -->
+      <mat-card class="event-overview-card" *ngIf="selectedEvent">
+        <!-- Event Header Image -->
+        <div class="event-header" [style.background-image]="selectedEvent.picture ? 'url(' + getImageUrl(selectedEvent.picture) + ')' : 'none'">
+          <div class="event-header-overlay">
+            <h1>{{ selectedEvent.name }}</h1>
+            <p class="club-name">{{ selectedEvent.Club?.name }}</p>
+          </div>
+        </div>
+
+        <mat-card-content>
+          <!-- Quick Stats -->
+          <div class="quick-stats">
+            <div class="stat-item">
+              <mat-icon>straighten</mat-icon>
+              <div class="stat-content">
+                <span class="stat-label">Distance</span>
+                <span class="stat-value">{{ selectedEvent.distance }} {{ selectedEvent.distanceUnit }}</span>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <mat-icon>schedule</mat-icon>
+              <div class="stat-content">
+                <span class="stat-label">Time Limit</span>
+                <span class="stat-value">{{ getTimeLimit() }}</span>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <mat-icon>event</mat-icon>
+              <div class="stat-content">
+                <span class="stat-label">Start Time</span>
+                <span class="stat-value">{{ selectedEvent.startTime | date:'short' }}</span>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <mat-icon>flag</mat-icon>
+              <div class="stat-content">
+                <span class="stat-label">Progress</span>
+                <span class="stat-value">{{ checkins.length }} / {{ selectedEvent.controlPoints?.length || 0 }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-section">
+            <div class="progress-header">
+              <span>Overall Progress</span>
+              <span class="progress-percentage">{{ getProgressPercentage() }}%</span>
+            </div>
+            <mat-progress-bar 
+              mode="determinate" 
+              [value]="getProgressPercentage()"
+              [color]="getProgressPercentage() === 100 ? 'accent' : 'primary'">
+            </mat-progress-bar>
+          </div>
+
+          <!-- Time Info (for ongoing events) -->
+          <div class="time-info" *ngIf="getEventStatus(selectedEvent) === 'ongoing'">
+            <div class="time-item">
+              <mat-icon>timer</mat-icon>
+              <div>
+                <span class="label">Elapsed Time</span>
+                <span class="value">{{ getElapsedTime() }}</span>
+              </div>
+            </div>
+            <div class="time-item">
+              <mat-icon>access_time</mat-icon>
+              <div>
+                <span class="label">Remaining Time</span>
+                <span class="value">{{ getRemainingTime() }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event Description -->
+          <div class="event-description" *ngIf="selectedEvent.description">
+            <h3>About This Event</h3>
+            <p>{{ selectedEvent.description }}</p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button mat-raised-button color="primary" (click)="viewEventDetails()">
+              <mat-icon>info</mat-icon>
+              View Event Details
+            </button>
+            <button mat-raised-button (click)="refreshData()">
+              <mat-icon>refresh</mat-icon>
+              Refresh Data
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Analytics Card -->
+      <mat-card class="analytics-card" *ngIf="analytics && !loadingAnalytics">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="header-icon">insights</mat-icon>
+          <mat-card-title>Performance Analytics</mat-card-title>
+          <mat-card-subtitle>Your riding statistics</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <!-- Overall Statistics -->
+          <div class="overall-stats">
+            <div class="stat-box distance-stat">
+              <mat-icon>straighten</mat-icon>
+              <div class="stat-data">
+                <span class="stat-number">{{ analytics.overall.totalDistance }}</span>
+                <span class="stat-unit">km Completed</span>
+              </div>
+            </div>
+
+            <div class="stat-box time-stat">
+              <mat-icon>timer</mat-icon>
+              <div class="stat-data">
+                <span class="stat-number">{{ analytics.overall.totalTime }}</span>
+                <span class="stat-unit">Minutes</span>
+              </div>
+            </div>
+
+            <div class="stat-box speed-stat">
+              <mat-icon>speed</mat-icon>
+              <div class="stat-data">
+                <span class="stat-number">{{ analytics.overall.avgSpeed }}</span>
+                <span class="stat-unit">km/h Average</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Segment Breakdown -->
+          <div class="segments-section" *ngIf="analytics.segments && analytics.segments.length > 0">
+            <h3>Segment Breakdown</h3>
+            <div class="segments-table">
+              <table mat-table [dataSource]="analytics.segments" class="mat-elevation-z0">
+                <!-- Segment Column -->
+                <ng-container matColumnDef="segment">
+                  <th mat-header-cell *matHeaderCellDef>Segment</th>
+                  <td mat-cell *matCellDef="let segment">
+                    <div class="segment-name">
+                      <mat-icon>arrow_forward</mat-icon>
+                      <span>{{ segment.from }} → {{ segment.to }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Distance Column -->
+                <ng-container matColumnDef="distance">
+                  <th mat-header-cell *matHeaderCellDef>Distance</th>
+                  <td mat-cell *matCellDef="let segment">
+                    <span class="metric-value">{{ segment.distance }} km</span>
+                  </td>
+                </ng-container>
+
+                <!-- Time Column -->
+                <ng-container matColumnDef="time">
+                  <th mat-header-cell *matHeaderCellDef>Time</th>
+                  <td mat-cell *matCellDef="let segment">
+                    <span class="metric-value">{{ segment.time }} min</span>
+                  </td>
+                </ng-container>
+
+                <!-- Speed Column -->
+                <ng-container matColumnDef="speed">
+                  <th mat-header-cell *matHeaderCellDef>Speed</th>
+                  <td mat-cell *matCellDef="let segment">
+                    <span class="metric-value highlighted">{{ segment.speed }} km/h</span>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="['segment', 'distance', 'time', 'speed']"></tr>
+                <tr mat-row *matRowDef="let row; columns: ['segment', 'distance', 'time', 'speed'];"></tr>
+              </table>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Loading Analytics -->
+      <mat-card class="analytics-card" *ngIf="loadingAnalytics">
+        <mat-card-content>
+          <div class="loading-analytics">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Calculating analytics...</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Check-ins Timeline -->
+      <mat-card class="checkins-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar class="header-icon">place</mat-icon>
+          <mat-card-title>Control Points</mat-card-title>
+          <mat-card-subtitle>Your check-in progress</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="checkins-timeline">
+            <div *ngFor="let control of selectedEvent?.controlPoints; let last = last" 
+                 class="timeline-item"
+                 [class.completed]="getCheckinStatus(control) === 'completed'"
+                 [class.pending]="getCheckinStatus(control) === 'pending'"
+                 [class.upcoming]="getCheckinStatus(control) === 'upcoming'">
+              
+              <!-- Timeline Marker -->
+              <div class="timeline-marker">
+                <mat-icon *ngIf="getCheckinStatus(control) === 'completed'">check_circle</mat-icon>
+                <mat-icon *ngIf="getCheckinStatus(control) === 'pending'">radio_button_unchecked</mat-icon>
+                <mat-icon *ngIf="getCheckinStatus(control) === 'upcoming'">radio_button_unchecked</mat-icon>
+              </div>
+
+              <!-- Timeline Content -->
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <h4>{{ control.name }}</h4>
+                  <mat-chip 
+                    [color]="control.type === 'start' ? 'primary' : control.type === 'finish' ? 'accent' : ''"
+                    class="type-chip">
+                    {{ control.type | uppercase }}
+                  </mat-chip>
+                </div>
+
+                <!-- In the timeline-content div, add a check-in button for pending controls -->
+                <button *ngIf="getCheckinStatus(control) === 'pending'" 
+                        mat-raised-button 
+                        color="primary"
+                        (click)="openCheckin(control)"
+                        class="checkin-button">
+                  <mat-icon>check_circle</mat-icon>
+                  Check In Now
+                </button>
+                
+                <p class="distance-info">
+                  <mat-icon>place</mat-icon>
+                  <span>{{ control.distanceFromStart }} km from start</span>
+                </p>
+
+                <!-- Checkin Info (if completed) -->
+                <div *ngIf="getCheckinStatus(control) === 'completed'" class="checkin-info">
+                  <p class="checkin-time">
+                    <mat-icon>access_time</mat-icon>
+                    <span>{{ getCheckinForControl(control.id)?.checkinTime | date:'medium' }}</span>
+                  </p>
+
+                  <!-- Selfie Thumbnail -->
+                  <div *ngIf="getCheckinForControl(control.id)?.selfieUrl" class="selfie-thumbnail">
+                    <img [src]="getImageUrl(getCheckinForControl(control.id)?.selfieUrl)" 
+                         alt="Check-in photo"
+                         (click)="viewSelfie(getImageUrl(getCheckinForControl(control.id)?.selfieUrl))">
+                    <div class="selfie-overlay">
+                      <mat-icon>zoom_in</mat-icon>
+                    </div>
+                  </div>
+
+                  <!-- GPS Info -->
+                  <div *ngIf="getCheckinForControl(control.id)?.latitude" class="gps-info">
+                    <mat-icon>my_location</mat-icon>
+                    <span class="gps-coords">
+                      {{ getCheckinForControl(control.id)?.latitude | number:'1.6-6' }}, 
+                      {{ getCheckinForControl(control.id)?.longitude | number:'1.6-6' }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Pending Status -->
+                <p *ngIf="getCheckinStatus(control) === 'pending'" class="status-message pending-message">
+                  <mat-icon>info</mat-icon>
+                  <span>Ready to check in</span>
+                </p>
+
+                <!-- Upcoming Status -->
+                <p *ngIf="getCheckinStatus(control) === 'upcoming'" class="status-message upcoming-message">
+                  <mat-icon>schedule</mat-icon>
+                  <span>Complete previous controls first</span>
+                </p>
+              </div>
+
+              <!-- Connector Line -->
+              <div *ngIf="!last" class="timeline-connector"></div>
+            </div>
+          </div>
+
+          <!-- No Control Points Message -->
+          <div *ngIf="!selectedEvent?.controlPoints || selectedEvent.controlPoints.length === 0" class="no-controls">
+            <mat-icon>info</mat-icon>
+            <p>No control points defined for this event yet.</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

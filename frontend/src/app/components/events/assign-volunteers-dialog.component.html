@@ -1,0 +1,65 @@
+<div class="assign-volunteers-dialog">
+  <h2 mat-dialog-title>Assign Volunteers to {{ data.controlPointName }}</h2>
+  
+  <mat-dialog-content>
+    <div class="search-section">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Search Volunteers</mat-label>
+        <input matInput [(ngModel)]="searchTerm" placeholder="Search by name or email">
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <div class="selection-actions">
+        <button mat-button (click)="selectAll()">Select All</button>
+        <button mat-button (click)="deselectAll()">Deselect All</button>
+        <span class="selected-count">{{ selectedVolunteers.length }} selected</span>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <div *ngIf="!loading && filteredVolunteers.length === 0" class="empty-state">
+      <mat-icon>person_off</mat-icon>
+      <p>{{ searchTerm ? 'No volunteers found' : 'All volunteers have been assigned' }}</p>
+    </div>
+
+    <div *ngIf="!loading && filteredVolunteers.length > 0" class="volunteers-list">
+      <mat-card 
+        *ngFor="let volunteer of filteredVolunteers" 
+        class="volunteer-card"
+        [class.selected]="isSelected(volunteer.id)"
+        (click)="toggleSelection(volunteer.id)">
+        <mat-card-content>
+          <mat-checkbox 
+            [checked]="isSelected(volunteer.id)"
+            (click)="$event.stopPropagation()"
+            (change)="toggleSelection(volunteer.id)">
+          </mat-checkbox>
+          
+          <div class="volunteer-info">
+            <h4>{{ volunteer.firstName }} {{ volunteer.lastName }}</h4>
+            <p class="email">{{ volunteer.email }}</p>
+            <p class="phone" *ngIf="volunteer.phone">
+              <mat-icon>phone</mat-icon>
+              {{ volunteer.phone }}
+            </p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()">Cancel</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="assignVolunteers()"
+      [disabled]="selectedVolunteers.length === 0 || saving">
+      <mat-spinner *ngIf="saving" diameter="20"></mat-spinner>
+      <span *ngIf="!saving">Assign {{ selectedVolunteers.length }} Volunteer(s)</span>
+    </button>
+  </mat-dialog-actions>
+</div>

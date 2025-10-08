@@ -1,0 +1,117 @@
+.manage-team-dialog {
+  min-width: 600px;
+  max-width: 800px;
+
+  mat-dialog-content {
+    min-height: 400px;
+    max-height: 600px;
+  }
+
+  .search-section {
+    margin-bottom: 16px;
+
+    .full-width {
+      width: 100%;
+    }
+
+    .selection-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+
+      .selected-count {
+        margin-left: auto;
+        color: #667eea;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .loading {
+    display: flex;
+    justify-content: center;
+    padding: 48px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: #999;
+
+    mat-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+    }
+  }
+
+  .users-list {
+    display: grid;
+    gap: 12px;
+
+    .user-card {
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+
+      &:hover {
+        background: #f8f9fa;
+      }
+
+      &.selected {
+        border-color: #667eea;
+        background: #f0f4ff;
+      }
+
+      mat-card-content {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px;
+
+        .user-info {
+          flex: 1;
+
+          h4 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+          }
+
+          .email {
+            margin: 0 0 4px 0;
+            color: #666;
+            font-size: 14px;
+          }
+
+          .phone {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin: 0;
+            color: #999;
+            font-size: 13px;
+
+            mat-icon {
+              font-size: 16px;
+              width: 16px;
+              height: 16px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  mat-dialog-actions {
+    padding: 16px 24px;
+
+    button mat-spinner {
+      display: inline-block;
+      margin-right: 8px;
+    }
+  }
+}

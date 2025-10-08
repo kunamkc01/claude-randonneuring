@@ -1,0 +1,270 @@
+// frontend/src/app/components/clubs/club-detail/club-detail.component.scss
+.club-detail-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.content {
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+}
+
+.club-card {
+  mat-card-content {
+    padding: 24px;
+  }
+}
+
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 32px;
+  padding: 24px;
+  background: #f8f9fa;
+  border-radius: 12px;
+
+  .logo-preview {
+    position: relative;
+    margin-bottom: 16px;
+
+    img {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .remove-logo {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: white;
+      color: #f44336;
+    }
+  }
+
+  .logo-upload {
+    button {
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+}
+
+.form-fields {
+  .full-width {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+
+  button {
+    mat-spinner {
+      display: inline-block;
+      margin-right: 8px;
+    }
+  }
+}
+
+.team-section {
+  margin-top: 32px;
+
+  mat-divider {
+    margin: 32px 0;
+  }
+
+  .team-list {
+    margin-bottom: 32px;
+
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+
+      mat-icon {
+        color: #667eea;
+      }
+    }
+
+    .empty-message {
+      padding: 16px;
+      text-align: center;
+      color: #999;
+      font-style: italic;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    mat-list {
+      mat-list-item {
+        margin-bottom: 8px;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: 16px;
+  }
+
+  .logo-section {
+    .logo-preview img {
+      max-width: 150px;
+      max-height: 150px;
+    }
+  }
+}
+
+.team-section {
+  .team-list {
+    margin-bottom: 32px;
+
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+
+      h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+
+        mat-icon {
+          color: #667eea;
+        }
+      }
+
+      button {
+        mat-icon {
+          margin-right: 8px;
+        }
+      }
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+
+      .team-member-card {
+        border-left: 4px solid #667eea;
+        transition: all 0.2s;
+
+        &:hover {
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .member-header {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          .member-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+
+            mat-icon {
+              color: white;
+              font-size: 28px;
+              width: 28px;
+              height: 28px;
+            }
+          }
+
+          .member-info {
+            flex: 1;
+            min-width: 0;
+
+            h4 {
+              margin: 0 0 4px 0;
+              font-size: 16px;
+              font-weight: 600;
+              color: #333;
+            }
+
+            .email {
+              margin: 0 0 4px 0;
+              color: #666;
+              font-size: 14px;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+
+            .phone {
+              display: flex;
+              align-items: center;
+              gap: 4px;
+              margin: 0;
+              color: #999;
+              font-size: 13px;
+
+              mat-icon {
+                font-size: 16px;
+                width: 16px;
+                height: 16px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .team-section {
+    .team-list {
+      .team-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+
+        button {
+          width: 100%;
+        }
+      }
+
+      .team-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+}

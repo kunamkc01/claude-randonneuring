@@ -1,0 +1,76 @@
+.control-point-dialog {
+  min-width: 500px;
+  max-width: 600px;
+
+  mat-dialog-content {
+    padding: 20px;
+  }
+
+  .full-width {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .location-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 16px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #667eea;
+
+    h4 {
+      margin: 0;
+      color: #333;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    button {
+      mat-icon {
+        margin-right: 4px;
+      }
+    }
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+
+    .half-width {
+      width: 100%;
+    }
+  }
+
+  mat-dialog-actions {
+    padding: 16px 24px;
+
+    button mat-spinner {
+      display: inline-block;
+      margin-right: 8px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .control-point-dialog {
+    min-width: unset;
+    width: 100%;
+
+    .location-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+
+      button {
+        width: 100%;
+      }
+    }
+
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}

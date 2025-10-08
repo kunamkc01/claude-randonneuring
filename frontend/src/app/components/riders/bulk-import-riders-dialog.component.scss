@@ -1,0 +1,106 @@
+.bulk-import-dialog {
+  min-width: 500px;
+
+  .import-instructions {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: #e3f2fd;
+    border-radius: 8px;
+    margin-bottom: 24px;
+
+    mat-icon {
+      color: #1976d2;
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+    }
+
+    p {
+      margin: 4px 0;
+    }
+  }
+
+  .download-btn {
+    width: 100%;
+    margin-bottom: 24px;
+
+    mat-icon {
+      margin-right: 8px;
+    }
+  }
+
+  mat-divider {
+    margin: 24px 0;
+  }
+
+  .file-upload {
+    text-align: center;
+    padding: 24px;
+
+    button {
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .import-results {
+    margin-top: 24px;
+    padding: 16px;
+    background: #f8f9fa;
+    border-radius: 8px;
+
+    h3 {
+      margin: 0 0 16px 0;
+      color: #333;
+    }
+
+    .results-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+
+      .result-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        background: white;
+        border-radius: 6px;
+        font-weight: 600;
+
+        &.success {
+          color: #4caf50;
+        }
+
+        &.updated {
+          color: #2196f3;
+        }
+
+        &.skipped {
+          color: #ff9800;
+        }
+
+        &.error {
+          color: #f44336;
+        }
+      }
+    }
+
+    .failed-list {
+      margin-top: 16px;
+
+      h4 {
+        margin: 0 0 8px 0;
+        color: #f44336;
+      }
+
+      .error-text {
+        color: #f44336;
+        font-size: 12px;
+      }
+    }
+  }
+}

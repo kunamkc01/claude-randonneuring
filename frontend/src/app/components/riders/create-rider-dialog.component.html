@@ -1,0 +1,134 @@
+<div class="create-rider-dialog">
+  <h2 mat-dialog-title>Add New Rider</h2>
+  
+  <mat-dialog-content>
+    <form [formGroup]="riderForm">
+      <!-- Rider Number -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Rider Number</mat-label>
+        <input matInput formControlName="riderNumber" required>
+        <mat-icon matPrefix>badge</mat-icon>
+        <button mat-icon-button matSuffix (click)="generateRiderNumber()" type="button" matTooltip="Generate">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <mat-error *ngIf="riderForm.get('riderNumber')?.hasError('required')">
+          Rider number is required
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Name Fields -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>First Name</mat-label>
+          <input matInput formControlName="firstName" required>
+          <mat-error *ngIf="riderForm.get('firstName')?.hasError('required')">
+            Required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Last Name</mat-label>
+          <input matInput formControlName="lastName" required>
+          <mat-error *ngIf="riderForm.get('lastName')?.hasError('required')">
+            Required
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Contact Info -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" required>
+        <mat-icon matPrefix>email</mat-icon>
+        <mat-error *ngIf="riderForm.get('email')?.hasError('required')">
+          Email is required
+        </mat-error>
+        <mat-error *ngIf="riderForm.get('email')?.hasError('email')">
+          Invalid email format
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Phone</mat-label>
+        <input matInput formControlName="phone" required>
+        <mat-icon matPrefix>phone</mat-icon>
+        <mat-error *ngIf="riderForm.get('phone')?.hasError('required')">
+          Phone is required
+        </mat-error>
+      </mat-form-field>
+
+      <!-- PIN -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>PIN (for rider login)</mat-label>
+        <input matInput [type]="hidePin ? 'password' : 'text'" formControlName="pin" required>
+        <mat-icon matPrefix>lock</mat-icon>
+        <button mat-icon-button matSuffix (click)="hidePin = !hidePin" type="button">
+          <mat-icon>{{ hidePin ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <button mat-icon-button matSuffix (click)="generatePin()" type="button" matTooltip="Generate PIN">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <mat-hint>4-digit PIN for rider to access their account</mat-hint>
+        <mat-error *ngIf="riderForm.get('pin')?.hasError('required')">
+          PIN is required
+        </mat-error>
+        <mat-error *ngIf="riderForm.get('pin')?.hasError('minlength')">
+          PIN must be at least 4 characters
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Emergency Contact -->
+      <mat-divider></mat-divider>
+      <h3 class="section-title">Emergency Contact</h3>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Emergency Contact Name</mat-label>
+          <input matInput formControlName="emergencyContact">
+          <mat-icon matPrefix>contact_emergency</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Emergency Phone</mat-label>
+          <input matInput formControlName="emergencyPhone">
+          <mat-icon matPrefix>phone</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Additional Info -->
+      <mat-divider></mat-divider>
+      <h3 class="section-title">Additional Information</h3>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Address</mat-label>
+        <textarea matInput formControlName="address" rows="2"></textarea>
+        <mat-icon matPrefix>home</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Date of Birth</mat-label>
+        <input matInput type="date" formControlName="dateOfBirth">
+        <mat-icon matPrefix>cake</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Medical Information</mat-label>
+        <textarea matInput formControlName="medicalInfo" rows="3" 
+                  placeholder="Any allergies, medical conditions, or important health information"></textarea>
+        <mat-icon matPrefix>medical_services</mat-icon>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()">Cancel</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="save()"
+      [disabled]="riderForm.invalid || saving">
+      <mat-spinner *ngIf="saving" diameter="20"></mat-spinner>
+      <span *ngIf="!saving">Create Rider</span>
+    </button>
+  </mat-dialog-actions>
+</div>

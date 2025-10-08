@@ -1,0 +1,77 @@
+<div class="bulk-import-dialog">
+  <h2 mat-dialog-title>Bulk Import Riders</h2>
+  
+  <mat-dialog-content>
+    <div class="import-instructions">
+      <mat-icon>info</mat-icon>
+      <div>
+        <p><strong>Import riders from a CSV file</strong></p>
+        <p>Download the template, fill in rider information, and upload the completed file.</p>
+      </div>
+    </div>
+
+    <button mat-raised-button (click)="downloadTemplate()" class="download-btn">
+      <mat-icon>download</mat-icon>
+      Download CSV Template
+    </button>
+
+    <mat-divider></mat-divider>
+
+    <div class="file-upload">
+      <input type="file" 
+             #fileInput 
+             accept=".csv" 
+             (change)="onFileSelected($event)"
+             style="display: none;">
+      <button mat-raised-button (click)="fileInput.click()" [disabled]="importing">
+        <mat-icon>upload_file</mat-icon>
+        {{ csvFile ? csvFile.name : 'Select CSV File' }}
+      </button>
+    </div>
+
+    <div *ngIf="importResults" class="import-results">
+      <h3>Import Results</h3>
+      <div class="results-summary">
+        <div class="result-item success">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ importResults.created || 0 }} Created</span>
+        </div>
+        <div class="result-item updated">
+          <mat-icon>update</mat-icon>
+          <span>{{ importResults.updated || 0 }} Updated</span>
+        </div>
+        <div class="result-item skipped">
+          <mat-icon>info</mat-icon>
+          <span>{{ importResults.skipped || 0 }} Skipped</span>
+        </div>
+        <div class="result-item error" *ngIf="importResults.failed && importResults.failed.length > 0">
+          <mat-icon>error</mat-icon>
+          <span>{{ importResults.failed.length }} Failed</span>
+        </div>
+      </div>
+
+      <div *ngIf="importResults.failed && importResults.failed.length > 0" class="failed-list">
+        <h4>Failed Imports:</h4>
+        <mat-list>
+          <mat-list-item *ngFor="let fail of importResults.failed">
+            <span matListItemTitle>{{ fail.data.firstName }} {{ fail.data.lastName }}</span>
+            <span matListItemLine class="error-text">{{ fail.error }}</span>
+          </mat-list-item>
+        </mat-list>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()">{{ importResults ? 'Close' : 'Cancel' }}</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="importRiders()"
+      [disabled]="!csvFile || importing"
+      *ngIf="!importResults">
+      <mat-spinner *ngIf="importing" diameter="20"></mat-spinner>
+      <span *ngIf="!importing">Import Riders</span>
+    </button>
+  </mat-dialog-actions>
+</div>

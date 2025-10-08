@@ -1,0 +1,71 @@
+<div class="rider-dialog">
+  <h2 mat-dialog-title>Add Riders to Event</h2>
+  
+  <mat-dialog-content>
+    <div class="search-section">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Search Riders</mat-label>
+        <input matInput [(ngModel)]="searchTerm" placeholder="Search by name, email, or bib number">
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <div class="selection-actions">
+        <button mat-button (click)="selectAll()">Select All</button>
+        <button mat-button (click)="deselectAll()">Deselect All</button>
+        <span class="selected-count">{{ selectedRiders.length }} selected</span>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <div *ngIf="!loading && filteredRiders.length === 0" class="empty-state">
+      <mat-icon>person_off</mat-icon>
+      <p>{{ searchTerm ? 'No riders found matching your search' : 'All riders have been added to this event' }}</p>
+    </div>
+
+    <div *ngIf="!loading && filteredRiders.length > 0" class="riders-list">
+      <mat-card 
+        *ngFor="let rider of filteredRiders" 
+        class="rider-card"
+        [class.selected]="isSelected(rider.id)"
+        (click)="toggleRiderSelection(rider.id)">
+        <mat-card-content>
+          <mat-checkbox 
+            [checked]="isSelected(rider.id)"
+            (click)="$event.stopPropagation()"
+            (change)="toggleRiderSelection(rider.id)">
+          </mat-checkbox>
+          
+          <div class="rider-info">
+            <h4>{{ rider.firstName }}, {{ rider.lastName }}</h4>
+            <p class="email">{{ rider.email }}</p>
+            <div class="rider-details">
+              <span *ngIf="rider.phone">
+                <mat-icon>phone</mat-icon>
+                {{ rider.phone }}
+              </span>
+              <span *ngIf="rider.riderNumber">
+                <mat-icon>badge</mat-icon>
+                Bib: {{ rider.riderNumber }}
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()">Cancel</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="addSelectedRiders()"
+      [disabled]="selectedRiders.length === 0 || saving">
+      <mat-spinner *ngIf="saving" diameter="20"></mat-spinner>
+      <span *ngIf="!saving">Add {{ selectedRiders.length }} Rider(s)</span>
+    </button>
+  </mat-dialog-actions>
+</div>

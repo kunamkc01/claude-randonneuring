@@ -1,0 +1,860 @@
+// frontend/src/app/components/rider-dashboard/rider-dashboard.component.scss
+
+.rider-dashboard {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+// Toolbar
+.toolbar {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  .toolbar-icon {
+    margin-right: 12px;
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .toolbar-title {
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+
+  .user-menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .user-name {
+      margin: 0 8px;
+      
+      @media (max-width: 600px) {
+        display: none;
+      }
+    }
+  }
+}
+
+// Content
+.content {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  @media (max-width: 768px) {
+    padding: 16px;
+  }
+}
+
+// Loading
+.loading-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  text-align: center;
+
+  mat-spinner {
+    margin-bottom: 24px;
+  }
+
+  p {
+    color: #666;
+    font-size: 16px;
+  }
+}
+
+// Empty State
+.empty-state {
+  text-align: center;
+  padding: 80px 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  mat-icon {
+    font-size: 80px;
+    width: 80px;
+    height: 80px;
+    color: #ccc;
+    margin-bottom: 24px;
+  }
+
+  h2 {
+    margin: 0 0 12px 0;
+    color: #333;
+    font-size: 28px;
+    font-weight: 600;
+  }
+
+  p {
+    color: #666;
+    font-size: 16px;
+    margin: 8px 0;
+  }
+
+  .help-text {
+    color: #999;
+    font-size: 14px;
+    font-style: italic;
+  }
+}
+
+// Main Content
+.main-content {
+  display: grid;
+  gap: 24px;
+}
+
+// Event Selector Card
+.event-selector-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  .full-width {
+    width: 100%;
+  }
+
+  .event-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    .event-name {
+      flex: 1;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 600;
+      height: 24px;
+    }
+  }
+
+  .event-date {
+    font-size: 12px;
+    color: #999;
+    margin-top: 4px;
+  }
+}
+
+// Event Overview Card
+.event-overview-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+
+  .event-header {
+    height: 200px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+
+    .event-header-overlay {
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+      width: 100%;
+      padding: 32px;
+      color: white;
+
+      h1 {
+        margin: 0 0 8px 0;
+        font-size: 32px;
+        font-weight: 700;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .club-name {
+        margin: 0;
+        font-size: 16px;
+        opacity: 0.9;
+      }
+    }
+  }
+
+  // Quick Stats
+  .quick-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      transition: transform 0.2s, box-shadow 0.2s;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      mat-icon {
+        color: #667eea;
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+      }
+
+      .stat-content {
+        display: flex;
+        flex-direction: column;
+
+        .stat-label {
+          font-size: 12px;
+          color: #999;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+          font-size: 18px;
+          font-weight: 600;
+          color: #333;
+          margin-top: 4px;
+        }
+      }
+    }
+  }
+
+  // Progress Section
+  .progress-section {
+    margin: 32px 0;
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+
+      span {
+        font-size: 14px;
+        font-weight: 500;
+        color: #666;
+      }
+
+      .progress-percentage {
+        font-size: 18px;
+        font-weight: 700;
+        color: #667eea;
+      }
+    }
+
+    mat-progress-bar {
+      height: 12px;
+      border-radius: 6px;
+    }
+  }
+
+  // Time Info
+  .time-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+    padding: 20px;
+    background: #fff3e0;
+    border-radius: 12px;
+    border-left: 4px solid #ff9800;
+
+    .time-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      mat-icon {
+        color: #ff9800;
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+
+      div {
+        display: flex;
+        flex-direction: column;
+
+        .label {
+          font-size: 12px;
+          color: #666;
+          text-transform: uppercase;
+        }
+
+        .value {
+          font-size: 20px;
+          font-weight: 700;
+          color: #e65100;
+          margin-top: 4px;
+        }
+      }
+    }
+  }
+
+  // Event Description
+  .event-description {
+    margin: 24px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+
+    h3 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    p {
+      margin: 0;
+      color: #666;
+      line-height: 1.6;
+    }
+  }
+
+  // Action Buttons
+  .action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+
+    button {
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+}
+
+// Analytics Card
+.analytics-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  .header-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 32px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+
+  // Overall Stats
+  .overall-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+
+    .stat-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 24px;
+      border-radius: 12px;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+      &.distance-stat {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      &.time-stat {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      }
+
+      &.speed-stat {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      }
+
+      mat-icon {
+        font-size: 40px;
+        width: 40px;
+        height: 40px;
+        opacity: 0.9;
+      }
+
+      .stat-data {
+        display: flex;
+        flex-direction: column;
+
+        .stat-number {
+          font-size: 28px;
+          font-weight: 700;
+          line-height: 1;
+        }
+
+        .stat-unit {
+          font-size: 12px;
+          opacity: 0.9;
+          margin-top: 6px;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+      }
+    }
+  }
+
+  // Segments Section
+  .segments-section {
+    h3 {
+      margin: 0 0 16px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .segments-table {
+      overflow-x: auto;
+
+      table {
+        width: 100%;
+        background: white;
+
+        .segment-name {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            color: #667eea;
+          }
+
+          span {
+            font-weight: 500;
+          }
+        }
+
+        .metric-value {
+          font-weight: 500;
+          color: #666;
+
+          &.highlighted {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 16px;
+          }
+        }
+
+        th {
+          background: #f8f9fa;
+          font-weight: 600;
+          color: #333;
+        }
+
+        tr:hover {
+          background: #f8f9fa;
+        }
+      }
+    }
+  }
+
+  // Loading Analytics
+  .loading-analytics {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+
+    mat-spinner {
+      margin-bottom: 16px;
+    }
+
+    p {
+      color: #666;
+      font-size: 14px;
+    }
+  }
+}
+
+// Check-ins Card
+.checkins-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  .header-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 32px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+
+  // Timeline
+  .checkins-timeline {
+    position: relative;
+    padding: 24px 0;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 23px;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #e0e0e0;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 64px;
+      padding-bottom: 40px;
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+
+      // Timeline Marker
+      .timeline-marker {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border-radius: 50%;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        z-index: 1;
+
+        mat-icon {
+          font-size: 28px;
+          width: 28px;
+          height: 28px;
+          color: #ccc;
+        }
+      }
+
+      // Completed State
+      &.completed {
+        .timeline-marker {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          
+          mat-icon {
+            color: white;
+          }
+        }
+
+        .timeline-content {
+          background: #f8f9fa;
+        }
+      }
+
+      // Pending State
+      &.pending {
+        .timeline-marker {
+          background: #fff3e0;
+          border: 3px solid #ff9800;
+
+          mat-icon {
+            color: #ff9800;
+          }
+        }
+
+        .timeline-content {
+          border-left: 3px solid #ff9800;
+        }
+      }
+
+      // Upcoming State
+      &.upcoming {
+        .timeline-marker {
+          background: white;
+          border: 2px solid #e0e0e0;
+
+          mat-icon {
+            color: #ccc;
+          }
+        }
+
+        .timeline-content {
+          opacity: 0.6;
+        }
+      }
+
+      // Timeline Content
+      .timeline-content {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+
+        &:hover {
+          transform: translateX(4px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .timeline-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+
+          h4 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+          }
+
+          .type-chip {
+            font-size: 11px;
+            font-weight: 600;
+            height: 24px;
+          }
+        }
+
+        .distance-info {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          color: #666;
+          font-size: 14px;
+          margin: 8px 0;
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+          }
+        }
+
+        // Checkin Info
+        .checkin-info {
+          margin-top: 16px;
+          padding-top: 16px;
+          border-top: 1px solid #e0e0e0;
+
+          .checkin-time {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #4caf50;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+
+            mat-icon {
+              font-size: 20px;
+              width: 20px;
+              height: 20px;
+            }
+          }
+
+          // Selfie Thumbnail
+          .selfie-thumbnail {
+            position: relative;
+            display: inline-block;
+            margin: 12px 0;
+            cursor: pointer;
+
+            img {
+              max-width: 200px;
+              border-radius: 8px;
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+              transition: transform 0.2s;
+            }
+
+            .selfie-overlay {
+              position: absolute;
+              top: 0;
+              left: 0;
+              right: 0;
+              bottom: 0;
+              background: rgba(0, 0, 0, 0.5);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              opacity: 0;
+              transition: opacity 0.2s;
+              border-radius: 8px;
+
+              mat-icon {
+                color: white;
+                font-size: 32px;
+                width: 32px;
+                height: 32px;
+              }
+            }
+
+            &:hover {
+              img {
+                transform: scale(1.05);
+              }
+
+              .selfie-overlay {
+                opacity: 1;
+              }
+            }
+          }
+
+          // GPS Info
+          .gps-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #666;
+            font-size: 12px;
+            margin-top: 8px;
+
+            mat-icon {
+              font-size: 16px;
+              width: 16px;
+              height: 16px;
+            }
+
+            .gps-coords {
+              font-family: monospace;
+            }
+          }
+        }
+
+        // Status Messages
+        .status-message {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 12px 0 0 0;
+          padding: 12px;
+          border-radius: 8px;
+          font-size: 14px;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+          }
+
+          &.pending-message {
+            background: #fff3e0;
+            color: #e65100;
+
+            mat-icon {
+              color: #ff9800;
+            }
+          }
+
+          &.upcoming-message {
+            background: #f5f5f5;
+            color: #999;
+
+            mat-icon {
+              color: #ccc;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // No Controls
+  .no-controls {
+    text-align: center;
+    padding: 48px 24px;
+    color: #999;
+
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .quick-stats {
+    grid-template-columns: 1fr !important;
+  }
+
+  .overall-stats {
+    grid-template-columns: 1fr !important;
+  }
+
+  .time-info {
+    grid-template-columns: 1fr !important;
+  }
+
+  .event-overview-card .event-header {
+    height: 150px;
+
+    .event-header-overlay {
+      padding: 20px;
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  }
+
+  .action-buttons {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .timeline-item {
+    padding-left: 56px !important;
+
+    .timeline-marker {
+      width: 40px !important;
+      height: 40px !important;
+
+      mat-icon {
+        font-size: 24px !important;
+        width: 24px !important;
+        height: 24px !important;
+      }
+    }
+  }
+
+  .checkins-timeline::before {
+    left: 19px !important;
+  }
+}

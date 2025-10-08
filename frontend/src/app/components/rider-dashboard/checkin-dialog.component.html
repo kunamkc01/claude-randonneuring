@@ -1,0 +1,179 @@
+<div class="checkin-dialog">
+  <h2 mat-dialog-title>
+    <mat-icon>place</mat-icon>
+    Check-in: {{ data.controlPoint.name }}
+  </h2>
+  
+  <mat-dialog-content>
+    <!-- Method Selector -->
+    <mat-button-toggle-group [(value)]="checkinMethod" class="method-selector">
+      <mat-button-toggle value="manual">
+        <mat-icon>camera_alt</mat-icon>
+        Manual (GPS + Selfie)
+      </mat-button-toggle>
+      <mat-button-toggle value="qr">
+        <mat-icon>qr_code_scanner</mat-icon>
+        QR Code Scan
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <!-- GPS Section (Always visible) -->
+    <div class="gps-section">
+      <h3>
+        <mat-icon>my_location</mat-icon>
+        GPS Location
+      </h3>
+      
+      <div *ngIf="loadingGPS" class="loading-gps">
+        <mat-spinner diameter="30"></mat-spinner>
+        <span>Acquiring GPS...</span>
+      </div>
+
+      <div *ngIf="!loadingGPS && latitude && longitude" class="gps-data">
+        <div class="gps-info">
+          <mat-icon [class.accurate]="isNearControlPoint()">
+            {{ isNearControlPoint() ? 'check_circle' : 'warning' }}
+          </mat-icon>
+          <div>
+            <p class="coords">{{ latitude | number:'1.6-6' }}, {{ longitude | number:'1.6-6' }}</p>
+            <p class="accuracy">Accuracy: ± {{ gpsAccuracy | number:'1.0-0' }}m</p>
+            <p *ngIf="!isNearControlPoint()" class="warning-text">
+              You may be far from the control point
+            </p>
+          </div>
+        </div>
+        <button mat-icon-button (click)="captureGPS()" matTooltip="Refresh GPS">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+
+      <button *ngIf="!loadingGPS && !latitude" 
+              mat-raised-button 
+              (click)="captureGPS()">
+        <mat-icon>my_location</mat-icon>
+        Get GPS Location
+      </button>
+    </div>
+
+    <!-- Manual Check-in (GPS + Selfie) -->
+    <div *ngIf="checkinMethod === 'manual'" class="manual-checkin">
+      <mat-divider></mat-divider>
+      
+      <h3>
+        <mat-icon>camera_alt</mat-icon>
+        Selfie Photo
+      </h3>
+
+      <!-- No Selfie Yet -->
+      <div *ngIf="!selfiePreview" class="selfie-capture">
+        <div *ngIf="!cameraStream" class="selfie-options">
+          <button mat-raised-button color="primary" (click)="startCamera()">
+            <mat-icon>camera_alt</mat-icon>
+            Take Selfie
+          </button>
+          
+          <p class="or-divider">OR</p>
+          
+          <input type="file" 
+                 #fileInput 
+                 accept="image/*" 
+                 capture="user"
+                 (change)="onSelfieSelected($event)"
+                 style="display: none;">
+          <button mat-raised-button (click)="fileInput.click()">
+            <mat-icon>upload</mat-icon>
+            Upload Photo
+          </button>
+        </div>
+
+        <!-- Camera Preview -->
+        <div *ngIf="cameraStream" class="camera-container">
+          <video id="camera-preview" autoplay playsinline></video>
+          <div class="camera-controls">
+            <button mat-fab color="primary" (click)="captureSelfie()">
+              <mat-icon>camera</mat-icon>
+            </button>
+            <button mat-icon-button (click)="stopCamera()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selfie Preview -->
+      <div *ngIf="selfiePreview" class="selfie-preview">
+        <img [src]="selfiePreview" alt="Selfie preview">
+        <button mat-icon-button class="remove-selfie" (click)="removeSelfie()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- QR Code Check-in -->
+    <div *ngIf="checkinMethod === 'qr'" class="qr-checkin">
+      <mat-divider></mat-divider>
+      
+      <h3>
+        <mat-icon>qr_code_scanner</mat-icon>
+        Scan QR Code
+      </h3>
+
+      <div *ngIf="!qrResult" class="qr-scanner-container">
+        <div *ngIf="!qrScanning">
+          <p class="instruction">Scan the QR code at the control point</p>
+          <button mat-raised-button color="primary" (click)="startQRScanner()">
+            <mat-icon>qr_code_scanner</mat-icon>
+            Start Scanner
+          </button>
+        </div>
+
+        <div *ngIf="qrScanning" class="qr-scanner">
+          <video id="qr-scanner-video" autoplay playsinline></video>
+          <div class="scanner-overlay">
+            <div class="scanner-frame"></div>
+          </div>
+          <button mat-raised-button (click)="stopQRScanner()">
+            <mat-icon>close</mat-icon>
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="qrResult" class="qr-success">
+        <mat-icon>check_circle</mat-icon>
+        <p>QR Code Verified!</p>
+        <p class="qr-data">{{ qrResult }}</p>
+      </div>
+    </div>
+
+    <!-- Control Point Info -->
+    <div class="control-point-info">
+      <mat-divider></mat-divider>
+      <h3>Control Point Details</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <mat-icon>place</mat-icon>
+          <span>{{ data.controlPoint.distanceFromStart }} km from start</span>
+        </div>
+        <div class="info-item">
+          <mat-icon>flag</mat-icon>
+          <span>{{ data.controlPoint.type | uppercase }}</span>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()" [disabled]="submitting">Cancel</button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="submitCheckin()"
+      [disabled]="submitting || !latitude || 
+                  (checkinMethod === 'manual' && !selfieFile) ||
+                  (checkinMethod === 'qr' && !qrResult)">
+      <mat-spinner *ngIf="submitting" diameter="20"></mat-spinner>
+      <span *ngIf="!submitting">Submit Check-in</span>
+    </button>
+  </mat-dialog-actions>
+</div>

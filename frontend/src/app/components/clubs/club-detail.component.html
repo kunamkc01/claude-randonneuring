@@ -1,0 +1,218 @@
+
+<div class="club-detail-container">
+  <!-- Toolbar -->
+  <mat-toolbar color="primary">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span>{{ isCreateMode ? 'Create Club' : (club?.name || 'Club Details') }}</span>
+    <span class="spacer"></span>
+    
+    <button mat-icon-button *ngIf="!isCreateMode && !isEditMode && isGlobalAdmin" 
+            (click)="toggleEditMode()" matTooltip="Edit Club">
+      <mat-icon>edit</mat-icon>
+    </button>
+    
+    <button mat-icon-button *ngIf="!isCreateMode && isGlobalAdmin" 
+            (click)="deleteClub()" matTooltip="Delete Club">
+      <mat-icon>delete</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <!-- Content -->
+  <div class="content">
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading">
+      <mat-spinner></mat-spinner>
+    </div>
+
+    <!-- Club Form -->
+    <mat-card *ngIf="!loading" class="club-card">
+      <mat-card-content>
+        <form [formGroup]="clubForm">
+          <!-- Logo Section -->
+          <div class="logo-section">
+            <div class="logo-preview" *ngIf="logoPreview">
+              <img [src]="logoPreview" alt="Club logo">
+              <button mat-icon-button *ngIf="isEditMode" 
+                      class="remove-logo" 
+                      (click)="removeLogo()"
+                      type="button">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            
+            <div class="logo-upload" *ngIf="isEditMode">
+              <input type="file" 
+                     #fileInput 
+                     accept="image/*" 
+                     (change)="onFileSelected($event)"
+                     style="display: none;">
+              <button mat-raised-button 
+                      type="button"
+                      (click)="fileInput.click()">
+                <mat-icon>cloud_upload</mat-icon>
+                {{ logoPreview ? 'Change Logo' : 'Upload Logo' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Club Details -->
+          <div class="form-fields">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Club Name</mat-label>
+              <input matInput formControlName="name" required>
+              <mat-icon matPrefix>groups</mat-icon>
+              <mat-error *ngIf="clubForm.get('name')?.hasError('required')">
+                Club name is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Slogan</mat-label>
+              <input matInput formControlName="slogan" placeholder="e.g., Ride Together">
+              <mat-icon matPrefix>format_quote</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Location</mat-label>
+              <input matInput formControlName="location" placeholder="e.g., New York, NY">
+              <mat-icon matPrefix>place</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Description</mat-label>
+              <textarea matInput 
+                        formControlName="description" 
+                        rows="4"
+                        placeholder="Tell us about your club"></textarea>
+            </mat-form-field>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons" *ngIf="isEditMode">
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="saveClub()"
+                    [disabled]="clubForm.invalid || saving"
+                    type="button">
+              <mat-spinner *ngIf="saving" diameter="20"></mat-spinner>
+              <span *ngIf="!saving">{{ isCreateMode ? 'Create Club' : 'Save Changes' }}</span>
+            </button>
+            
+            <button mat-button 
+                    (click)="toggleEditMode()"
+                    *ngIf="!isCreateMode"
+                    type="button">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+          <!-- Admins & Volunteers Section -->
+          <div class="team-section" *ngIf="!isCreateMode && !loading">
+            <mat-divider></mat-divider>
+            
+            <!-- Admins -->
+            <div class="team-list">
+              <div class="team-header">
+                <h3>
+                  <mat-icon>admin_panel_settings</mat-icon>
+                  Club Administrators
+                </h3>
+                <button mat-raised-button color="primary" (click)="openManageAdmins()">
+                  <mat-icon>person_add</mat-icon>
+                  Add Admin
+                </button>
+              </div>
+              
+              <div *ngIf="admins.length === 0" class="empty-message">
+                No administrators assigned yet
+              </div>
+              
+              <div class="team-grid" *ngIf="admins.length > 0">
+                <mat-card *ngFor="let admin of admins" class="team-member-card">
+                  <mat-card-content>
+                    <div class="member-header">
+                      <div class="member-avatar">
+                        <mat-icon>person</mat-icon>
+                      </div>
+                      <div class="member-info">
+                        <h4>{{ admin.firstName }} {{ admin.lastName }}</h4>
+                        <p class="email">{{ admin.email }}</p>
+                        <p class="phone" *ngIf="admin.phone">
+                          <mat-icon>phone</mat-icon>
+                          {{ admin.phone }}
+                        </p>
+                      </div>
+                      <button mat-icon-button 
+                              [matMenuTriggerFor]="adminMenu"
+                              *ngIf="isGlobalAdmin">
+                        <mat-icon>more_vert</mat-icon>
+                      </button>
+                      <mat-menu #adminMenu="matMenu">
+                        <button mat-menu-item (click)="removeAdmin(admin.id)">
+                          <mat-icon color="warn">person_remove</mat-icon>
+                          <span>Remove Admin</span>
+                        </button>
+                      </mat-menu>
+                    </div>
+                  </mat-card-content>
+                </mat-card>
+              </div>
+            </div>
+
+            <!-- Volunteers -->
+            <div class="team-list">
+              <div class="team-header">
+                <h3>
+                  <mat-icon>people</mat-icon>
+                  Club Volunteers
+                </h3>
+                <button mat-raised-button color="primary" (click)="openManageVolunteers()">
+                  <mat-icon>person_add</mat-icon>
+                  Add Volunteer
+                </button>
+              </div>
+              
+              <div *ngIf="volunteers.length === 0" class="empty-message">
+                No volunteers assigned yet
+              </div>
+              
+              <div class="team-grid" *ngIf="volunteers.length > 0">
+                <mat-card *ngFor="let volunteer of volunteers" class="team-member-card">
+                  <mat-card-content>
+                    <div class="member-header">
+                      <div class="member-avatar">
+                        <mat-icon>person</mat-icon>
+                      </div>
+                      <div class="member-info">
+                        <h4>{{ volunteer.firstName }} {{ volunteer.lastName }}</h4>
+                        <p class="email">{{ volunteer.email }}</p>
+                        <p class="phone" *ngIf="volunteer.phone">
+                          <mat-icon>phone</mat-icon>
+                          {{ volunteer.phone }}
+                        </p>
+                      </div>
+                      <button mat-icon-button 
+                              [matMenuTriggerFor]="volunteerMenu"
+                              *ngIf="isGlobalAdmin">
+                        <mat-icon>more_vert</mat-icon>
+                      </button>
+                      <mat-menu #volunteerMenu="matMenu">
+                        <button mat-menu-item (click)="removeVolunteer(volunteer.id)">
+                          <mat-icon color="warn">person_remove</mat-icon>
+                          <span>Remove Volunteer</span>
+                        </button>
+                      </mat-menu>
+                    </div>
+                  </mat-card-content>
+                </mat-card>
+              </div>
+            </div>
+          </div>
+
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

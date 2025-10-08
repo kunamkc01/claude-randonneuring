@@ -1,0 +1,89 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>
+        <h1>Randonneuring App</h1>
+      </mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="toggle-buttons">
+        <button mat-raised-button 
+                [color]="!isRiderLogin ? 'primary' : ''"
+                (click)="isRiderLogin = false">
+          Admin/Volunteer Login
+        </button>
+        <button mat-raised-button 
+                [color]="isRiderLogin ? 'primary' : ''"
+                (click)="isRiderLogin = true">
+          Rider Login
+        </button>
+      </div>
+
+      <!-- Admin/Volunteer Login Form -->
+      <form *ngIf="!isRiderLogin" [formGroup]="loginForm" (ngSubmit)="login()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" required>
+          <mat-icon matPrefix>email</mat-icon>
+          <mat-error *ngIf="loginForm.get('email')?.hasError('required')">
+            Email is required
+          </mat-error>
+          <mat-error *ngIf="loginForm.get('email')?.hasError('email')">
+            Please enter a valid email
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" formControlName="password" required>
+          <mat-icon matPrefix>lock</mat-icon>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+            Password is required
+          </mat-error>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" type="submit" 
+                class="full-width" [disabled]="loading">
+          <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+          <span *ngIf="!loading">Login</span>
+        </button>
+      </form>
+
+      <!-- Rider Login Form -->
+      <form *ngIf="isRiderLogin" [formGroup]="riderLoginForm" (ngSubmit)="riderLogin()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Rider Number</mat-label>
+          <input matInput formControlName="riderNumber" required>
+          <mat-icon matPrefix>badge</mat-icon>
+          <mat-error *ngIf="riderLoginForm.get('riderNumber')?.hasError('required')">
+            Rider number is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>PIN</mat-label>
+          <input matInput type="password" formControlName="pin" maxlength="6" required>
+          <mat-icon matPrefix>pin</mat-icon>
+          <mat-error *ngIf="riderLoginForm.get('pin')?.hasError('required')">
+            PIN is required
+          </mat-error>
+          <mat-error *ngIf="riderLoginForm.get('pin')?.hasError('minlength')">
+            PIN must be 6 digits
+          </mat-error>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" type="submit" 
+                class="full-width" [disabled]="loading">
+          <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+          <span *ngIf="!loading">Login</span>
+        </button>
+
+        <button mat-button type="button" class="full-width" 
+                (click)="requestPin()">
+          Request New PIN
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

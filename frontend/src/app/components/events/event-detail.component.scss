@@ -1,0 +1,482 @@
+
+.event-detail-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.content {
+  padding: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+}
+
+.event-card {
+  mat-card-content {
+    padding: 24px;
+  }
+}
+
+.picture-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 32px;
+  padding: 24px;
+  background: #f8f9fa;
+  border-radius: 12px;
+
+  .picture-preview {
+    position: relative;
+    margin-bottom: 16px;
+    width: 100%;
+    max-width: 600px;
+
+    img {
+      width: 100%;
+      height: auto;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .remove-picture {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: white;
+      color: #f44336;
+    }
+  }
+
+  .picture-upload {
+    button {
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+}
+
+.form-fields {
+  .full-width {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+
+    .half-width {
+      width: 100%;
+    }
+  }
+
+  .gpx-upload {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: #f8f9fa;
+    border-radius: 8px;
+
+    button {
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0;
+
+    mat-checkbox {
+      margin-bottom: 8px;
+    }
+  }
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+
+  button {
+    mat-spinner {
+      display: inline-block;
+      margin-right: 8px;
+    }
+  }
+}
+
+.control-points-section {
+  margin-top: 32px;
+
+  mat-divider {
+    margin: 32px 0;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+
+      mat-icon {
+        color: #667eea;
+      }
+    }
+
+    button {
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .empty-message {
+    padding: 24px;
+    text-align: center;
+    color: #999;
+    font-style: italic;
+    background: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .control-points-list {
+    display: grid;
+    gap: 16px;
+
+    .control-point-card {
+      border-left: 4px solid #667eea;
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .cp-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+
+        .cp-info {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          h4 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+          }
+        }
+
+        .cp-sequence {
+          background: #667eea;
+          color: white;
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 600;
+          font-size: 16px;
+        }
+      }
+
+      .cp-details {
+        margin-bottom: 16px;
+
+        p {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 8px 0;
+          color: #666;
+          font-size: 14px;
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            color: #999;
+          }
+        }
+      }
+
+      .cp-qr {
+        text-align: center;
+        padding-top: 16px;
+        border-top: 1px solid #eee;
+
+        .qr-code-small {
+          max-width: 150px;
+          border: 2px solid #eee;
+          border-radius: 8px;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: 16px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 16px;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+.riders-section {
+  margin-top: 32px;
+
+  mat-divider {
+    margin: 32px 0;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+
+      mat-icon {
+        color: #667eea;
+      }
+    }
+
+    button {
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .empty-message {
+    padding: 24px;
+    text-align: center;
+    color: #999;
+    font-style: italic;
+    background: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .riders-stats {
+    margin-bottom: 24px;
+
+    mat-chip-list {
+      mat-chip {
+        mat-icon {
+          margin-right: 4px;
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+        }
+      }
+    }
+  }
+
+  .riders-list {
+    display: grid;
+    gap: 16px;
+
+    .rider-card {
+      border-left: 4px solid #667eea;
+      transition: all 0.2s;
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .rider-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+
+        .rider-info {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          flex: 1;
+
+          .rider-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            mat-icon {
+              color: white;
+              font-size: 28px;
+              width: 28px;
+              height: 28px;
+            }
+          }
+
+          .rider-details {
+            h4 {
+              margin: 0 0 4px 0;
+              font-size: 18px;
+              font-weight: 600;
+              color: #333;
+            }
+
+            .email {
+              margin: 0;
+              color: #666;
+              font-size: 14px;
+            }
+          }
+        }
+
+        .rider-actions {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          .bib-number {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 13px;
+          }
+        }
+      }
+
+      .rider-contact {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 12px 0;
+        border-top: 1px solid #eee;
+        margin-top: 12px;
+
+        .contact-item {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          color: #666;
+          font-size: 14px;
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            color: #999;
+          }
+
+          .emergency-phone {
+            color: #999;
+            font-size: 13px;
+          }
+        }
+      }
+
+      .rider-status {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #eee;
+
+        mat-chip-list {
+          mat-chip {
+            mat-icon {
+              margin-right: 4px;
+              font-size: 16px;
+              width: 16px;
+              height: 16px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .riders-section {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 16px;
+
+      button {
+        width: 100%;
+      }
+    }
+
+    .riders-list {
+      .rider-card {
+        .rider-header {
+          flex-direction: column;
+          gap: 12px;
+
+          .rider-actions {
+            width: 100%;
+            justify-content: space-between;
+          }
+        }
+
+        .rider-contact {
+          flex-direction: column;
+          gap: 8px;
+        }
+      }
+    }
+  }
+}

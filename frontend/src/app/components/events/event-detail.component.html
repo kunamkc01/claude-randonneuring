@@ -1,0 +1,378 @@
+
+<div class="event-detail-container">
+  <!-- Toolbar -->
+  <mat-toolbar color="primary">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span>{{ isCreateMode ? 'Create Event' : (event?.name || 'Event Details') }}</span>
+    <span class="spacer"></span>
+    
+    <button mat-icon-button *ngIf="!isCreateMode && !isEditMode" 
+            (click)="toggleEditMode()" matTooltip="Edit Event">
+      <mat-icon>edit</mat-icon>
+    </button>
+    
+    <button mat-icon-button *ngIf="!isCreateMode" 
+            (click)="deleteEvent()" matTooltip="Delete Event">
+      <mat-icon>delete</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <!-- Content -->
+  <div class="content">
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading">
+      <mat-spinner></mat-spinner>
+    </div>
+
+    <!-- Event Form -->
+    <mat-card *ngIf="!loading" class="event-card">
+      <mat-card-content>
+        <form [formGroup]="eventForm">
+          <!-- Picture Section -->
+          <div class="picture-section" *ngIf="picturePreview || isEditMode">
+            <div class="picture-preview" *ngIf="picturePreview">
+              <img [src]="getPictureUrl()" alt="Event picture">
+              <button mat-icon-button *ngIf="isEditMode" 
+                      class="remove-picture" 
+                      (click)="removePicture()"
+                      type="button">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            
+            <div class="picture-upload" *ngIf="isEditMode">
+              <input type="file" 
+                     #pictureInput 
+                     accept="image/*" 
+                     (change)="onPictureSelected($event)"
+                     style="display: none;">
+              <button mat-raised-button 
+                      type="button"
+                      (click)="pictureInput.click()">
+                <mat-icon>add_photo_alternate</mat-icon>
+                {{ picturePreview ? 'Change Picture' : 'Upload Picture' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Event Details -->
+          <div class="form-fields">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Club</mat-label>
+              <mat-select formControlName="clubId" required>
+                <mat-option *ngFor="let club of clubs" [value]="club.id">
+                  {{ club.name }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="eventForm.get('clubId')?.hasError('required')">
+                Club is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Event Name</mat-label>
+              <input matInput formControlName="name" required>
+              <mat-icon matPrefix>event</mat-icon>
+              <mat-error *ngIf="eventForm.get('name')?.hasError('required')">
+                Event name is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Description</mat-label>
+              <textarea matInput 
+                        formControlName="description" 
+                        rows="4"
+                        placeholder="Describe the event"></textarea>
+            </mat-form-field>
+
+            <div class="form-row">
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Distance</mat-label>
+                <input matInput type="number" formControlName="distance" required>
+                <mat-icon matPrefix>straighten</mat-icon>
+                <mat-error *ngIf="eventForm.get('distance')?.hasError('required')">
+                  Distance is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Unit</mat-label>
+                <mat-select formControlName="distanceUnit">
+                  <mat-option value="km">Kilometers</mat-option>
+                  <mat-option value="miles">Miles</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Start Time</mat-label>
+              <input matInput 
+                     type="datetime-local" 
+                     formControlName="startTime" 
+                     required>
+              <mat-icon matPrefix>schedule</mat-icon>
+              <mat-error *ngIf="eventForm.get('startTime')?.hasError('required')">
+                Start time is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Time Limit (minutes)</mat-label>
+              <input matInput type="number" formControlName="timeLimit" required>
+              <mat-icon matPrefix>timer</mat-icon>
+              <mat-hint>{{ getTimeLimitDisplay() }}</mat-hint>
+              <mat-error *ngIf="eventForm.get('timeLimit')?.hasError('required')">
+                Time limit is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>RideWithGPS URL</mat-label>
+              <input matInput formControlName="rideWithGpsUrl" placeholder="https://ridewithgps.com/routes/...">
+              <mat-icon matPrefix>link</mat-icon>
+            </mat-form-field>
+
+            <!-- GPX File Upload -->
+            <div class="gpx-upload" *ngIf="isEditMode">
+              <input type="file" 
+                     #gpxInput 
+                     accept=".gpx,.xml" 
+                     (change)="onGpxSelected($event)"
+                     style="display: none;">
+              <button mat-raised-button 
+                      type="button"
+                      (click)="gpxInput.click()">
+                <mat-icon>upload_file</mat-icon>
+                {{ gpxFile ? 'GPX File: ' + gpxFile.name : 'Upload GPX File' }}
+              </button>
+              <button mat-icon-button 
+                      *ngIf="gpxFile" 
+                      (click)="removeGpx()"
+                      type="button">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+
+            <!-- Checkboxes -->
+            <div class="checkbox-group">
+              <mat-checkbox formControlName="requireGpsTag">
+                Require GPS Tag at Check-in
+              </mat-checkbox>
+              
+              <mat-checkbox formControlName="requireSelfie">
+                Require Selfie at Check-in
+              </mat-checkbox>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons" *ngIf="isEditMode">
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="saveEvent()"
+                    [disabled]="eventForm.invalid || saving"
+                    type="button">
+              <mat-spinner *ngIf="saving" diameter="20"></mat-spinner>
+              <span *ngIf="!saving">{{ isCreateMode ? 'Create Event' : 'Save Changes' }}</span>
+            </button>
+            
+            <button mat-button 
+                    (click)="toggleEditMode()"
+                    *ngIf="!isCreateMode"
+                    type="button">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        <!-- Control Points Section -->
+        <div class="control-points-section" *ngIf="!isCreateMode && !loading">
+          <mat-divider></mat-divider>
+          
+          <div class="section-header">
+            <h3>
+              <mat-icon>place</mat-icon>
+              Control Points
+            </h3>
+            <button mat-raised-button color="primary" (click)="addControlPoint()" *ngIf="!isEditMode">
+              <mat-icon>add</mat-icon>
+              Add Control Point
+            </button>
+          </div>
+
+          <div *ngIf="controlPoints.length === 0" class="empty-message">
+            No control points defined yet
+          </div>
+
+          <div class="control-points-list" *ngIf="controlPoints.length > 0">
+          <mat-card *ngFor="let cp of controlPoints" class="control-point-card">
+            <mat-card-content>
+              <div class="cp-header">
+                <div class="cp-info">
+                  <h4>{{ cp.name }}</h4>
+                  <mat-chip-set>
+                    <mat-chip [highlighted]="cp.type === 'start' || cp.type === 'finish'">
+                      {{ cp.type | uppercase }}
+                    </mat-chip>
+                  </mat-chip-set>
+                </div>
+                <div class="cp-actions">
+                  <span class="cp-sequence">{{ cp.sequence }}</span>
+                  <button mat-icon-button [matMenuTriggerFor]="cpMenu" *ngIf="!isEditMode">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #cpMenu="matMenu">
+                    <button mat-menu-item (click)="editControlPoint(cp)">
+                      <mat-icon>edit</mat-icon>
+                      <span>Edit</span>
+                    </button>
+                    <button mat-menu-item (click)="assignVolunteers(cp)">
+                      <mat-icon>person_add</mat-icon>
+                      <span>Assign Volunteers</span>
+                    </button>
+                    <button mat-menu-item (click)="viewQRCode(cp)">
+                      <mat-icon>qr_code</mat-icon>
+                      <span>View QR Code</span>
+                    </button>
+                    <button mat-menu-item (click)="deleteControlPoint(cp.id)">
+                      <mat-icon color="warn">delete</mat-icon>
+                      <span>Delete</span>
+                    </button>
+                  </mat-menu>
+                </div>
+              </div>
+              
+              <div class="cp-details">
+                <p>
+                  <mat-icon>place</mat-icon>
+                  {{ cp.latitude }}, {{ cp.longitude }}
+                </p>
+                <p>
+                  <mat-icon>straighten</mat-icon>
+                  {{ cp.distanceFromStart }} km from start
+                </p>
+                <p *ngIf="cp.volunteers && cp.volunteers.length > 0">
+                  <mat-icon>people</mat-icon>
+                  {{ cp.volunteers.length }} volunteer(s) assigned
+                </p>
+              </div>
+
+              <div class="cp-volunteers" *ngIf="cp.volunteers && cp.volunteers.length > 0">
+                <h5>Assigned Volunteers:</h5>
+                <div class="volunteers-chips">
+                  <mat-chip-set>
+                    <mat-chip *ngFor="let volunteer of cp.volunteers">
+                      {{ volunteer.firstName }} {{ volunteer.lastName }}
+                    </mat-chip>
+                  </mat-chip-set>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+        </div>
+
+        
+        <!-- Riders Section -->
+        <div class="riders-section" *ngIf="!isCreateMode && !loading">
+          <mat-divider></mat-divider>
+          
+          <div class="section-header">
+            <h3>
+              <mat-icon>group</mat-icon>
+              Registered Riders
+            </h3>
+            <button mat-raised-button color="primary" (click)="openRiderManagement()" *ngIf="!isEditMode">
+              <mat-icon>person_add</mat-icon>
+              Add Riders
+            </button>
+          </div>
+
+          <div *ngIf="eventRiders.length === 0" class="empty-message">
+            No riders registered yet
+          </div>
+
+          <div class="riders-stats" *ngIf="eventRiders.length > 0">
+            <mat-chip-set>
+              <mat-chip highlighted>
+                <mat-icon>group</mat-icon>
+                {{ eventRiders.length }} Total Riders
+              </mat-chip>
+            </mat-chip-set>
+          </div>
+
+          <div class="riders-list" *ngIf="eventRiders.length > 0">
+            <mat-card *ngFor="let eventRider of eventRiders" class="rider-card">
+              <mat-card-content>
+                <div class="rider-header">
+                  <div class="rider-info">
+                    <div class="rider-avatar">
+                      <mat-icon>person</mat-icon>
+                    </div>
+                    <div class="rider-details">
+                      <h4>{{ eventRider.Rider.firstName }}, {{ eventRider.Rider.lastName }}</h4>
+                      <p class="email">{{ eventRider.Rider.email }}</p>
+                    </div>
+                  </div>
+                  
+                  <div class="rider-actions">
+                    <span class="bib-number" *ngIf="eventRider.Rider.riderNumber">
+                      Bib #{{ eventRider.Rider.riderNumber }}
+                    </span>
+                    <button mat-icon-button 
+                            [matMenuTriggerFor]="riderMenu"
+                            *ngIf="!isEditMode">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #riderMenu="matMenu">
+                      <button mat-menu-item (click)="viewRiderDetails(eventRider)">
+                        <mat-icon>visibility</mat-icon>
+                        <span>View Details</span>
+                      </button>
+                      <button mat-menu-item (click)="removeRider(eventRider.riderId)">
+                        <mat-icon color="warn">person_remove</mat-icon>
+                        <span>Remove from Event</span>
+                      </button>
+                    </mat-menu>
+                  </div>
+                </div>
+
+                <div class="rider-contact" *ngIf="eventRider.Rider.phone || eventRider.Rider.emergencyContact">
+                  <div class="contact-item" *ngIf="eventRider.Rider.phone">
+                    <mat-icon>phone</mat-icon>
+                    <span>{{ eventRider.Rider.phone }}</span>
+                  </div>
+                  <div class="contact-item" *ngIf="eventRider.Rider.emergencyContact">
+                    <mat-icon>contact_emergency</mat-icon>
+                    <span>{{ eventRider.Rider.emergencyContact }}</span>
+                    <span *ngIf="eventRider.Rider.emergencyPhone" class="emergency-phone">
+                      ({{ eventRider.Rider.emergencyPhone }})
+                    </span>
+                  </div>
+                </div>
+
+                <div class="rider-status" *ngIf="eventRider.checkInTime || eventRider.status">
+                  <mat-chip-set>
+                    <mat-chip 
+                      [color]="eventRider.status === 'finished' ? 'accent' : eventRider.status === 'dnf' ? 'warn' : 'primary'"
+                      *ngIf="eventRider.status">
+                      {{ eventRider.status | uppercase }}
+                    </mat-chip>
+                    <mat-chip *ngIf="eventRider.checkInTime">
+                      <mat-icon>schedule</mat-icon>
+                      Checked in: {{ eventRider.checkInTime | date:'short' }}
+                    </mat-chip>
+                  </mat-chip-set>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
