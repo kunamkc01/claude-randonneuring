@@ -167,8 +167,8 @@
         </mat-card-content>
       </mat-card>
 
-      <!-- Analytics Card -->
-      <mat-card class="analytics-card" *ngIf="analytics && !loadingAnalytics">
+      <!-- Analytics Card - UPDATED WITH NULL CHECKS -->
+      <mat-card class="analytics-card" *ngIf="analytics && analytics.overall && !loadingAnalytics">
         <mat-card-header>
           <mat-icon mat-card-avatar class="header-icon">insights</mat-icon>
           <mat-card-title>Performance Analytics</mat-card-title>
@@ -181,7 +181,7 @@
             <div class="stat-box distance-stat">
               <mat-icon>straighten</mat-icon>
               <div class="stat-data">
-                <span class="stat-number">{{ analytics.overall.totalDistance }}</span>
+                <span class="stat-number">{{ analytics.overall?.totalDistance || '0' }}</span>
                 <span class="stat-unit">km Completed</span>
               </div>
             </div>
@@ -189,7 +189,7 @@
             <div class="stat-box time-stat">
               <mat-icon>timer</mat-icon>
               <div class="stat-data">
-                <span class="stat-number">{{ analytics.overall.totalTime }}</span>
+                <span class="stat-number">{{ analytics.overall?.totalTime || '0' }}</span>
                 <span class="stat-unit">Minutes</span>
               </div>
             </div>
@@ -197,7 +197,7 @@
             <div class="stat-box speed-stat">
               <mat-icon>speed</mat-icon>
               <div class="stat-data">
-                <span class="stat-number">{{ analytics.overall.avgSpeed }}</span>
+                <span class="stat-number">{{ analytics.overall?.avgSpeed || '0' }}</span>
                 <span class="stat-unit">km/h Average</span>
               </div>
             </div>
@@ -247,6 +247,18 @@
                 <tr mat-row *matRowDef="let row; columns: ['segment', 'distance', 'time', 'speed'];"></tr>
               </table>
             </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- No Analytics Available - NEW SECTION -->
+      <mat-card class="analytics-card no-analytics" *ngIf="!loadingAnalytics && checkins.length > 0 && (!analytics || !analytics.overall)">
+        <mat-card-content>
+          <div class="no-analytics-message">
+            <mat-icon>analytics</mat-icon>
+            <h3>Analytics Not Available Yet</h3>
+            <p>Complete at least 2 control points to see your performance analytics.</p>
+            <p class="help-text">Current progress: {{ checkins.length }} check-in(s)</p>
           </div>
         </mat-card-content>
       </mat-card>

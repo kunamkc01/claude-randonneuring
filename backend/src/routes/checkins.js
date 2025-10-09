@@ -3,7 +3,7 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const { Checkin, Rider, Event, ControlPoint, EventRider, User } = require('../models');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, requireEventAccess } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -189,7 +189,7 @@ router.get('/rider/:riderId', authenticateToken, async (req, res) => {
 });
 
 // Get check-ins for an event
-router.get('/event/:eventId', authenticateToken, async (req, res) => {
+router.get('/event/:eventId', authenticateToken, requireEventAccess, async (req, res) => {
   try {
     const { controlPointId } = req.query;
     const where = { eventId: req.params.eventId };
@@ -411,7 +411,7 @@ router.post('/qr-checkin', authenticateToken, upload.single('selfie'), async (re
 });
 
 // Get check-in statistics for an event
-router.get('/event/:eventId/statistics', authenticateToken, async (req, res) => {
+router.get('/event/:eventId/statistics', authenticateToken, requireEventAccess, async (req, res) => {
   try {
     const eventId = req.params.eventId;
     

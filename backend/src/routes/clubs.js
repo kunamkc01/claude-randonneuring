@@ -33,27 +33,63 @@ const upload = multer({
   }
 });
 
-// Get all clubs
+// Update "Get all clubs" to filter by user access
 router.get('/', authenticateToken, async (req, res) => {
   try {
-    const clubs = await Club.findAll({
-      where: { isActive: true },
-      include: [
-        { 
-          model: User, 
-          as: 'admins', 
-          attributes: ['id', 'firstName', 'lastName', 'email'],
-          through: { attributes: [] }
+    let clubs;
+    
+    if (req.user.isGlobalAdmin) {
+      // Global admins see all clubs
+      clubs = await Club.findAll({
+        where: { isActive: true },
+        include: [
+          { 
+            model: User, 
+            as: 'admins', 
+            attributes: ['id', 'firstName', 'lastName', 'email'],
+            through: { attributes: [] }
+          },
+          { 
+            model: User, 
+            as: 'volunteers', 
+            attributes: ['id', 'firstName', 'lastName', 'email'],
+            through: { attributes: [] }
+          }
+        ],
+        order: [['name', 'ASC']]
+      });
+    } else {
+      // Get user's accessible club IDs
+      const { getUserClubs } = require('../middleware/auth');
+      const clubIds = await getUserClubs(req.user.id, false);
+      
+      if (clubIds.length === 0) {
+        return res.json([]);
+      }
+      
+      clubs = await Club.findAll({
+        where: { 
+          isActive: true,
+          id: clubIds
         },
-        { 
-          model: User, 
-          as: 'volunteers', 
-          attributes: ['id', 'firstName', 'lastName', 'email'],
-          through: { attributes: [] }
-        }
-      ],
-      order: [['name', 'ASC']]
-    });
+        include: [
+          { 
+            model: User, 
+            as: 'admins', 
+            attributes: ['id', 'firstName', 'lastName', 'email'],
+            through: { attributes: [] }
+          },
+          { 
+            model: User, 
+            as: 'volunteers', 
+            attributes: ['id', 'firstName', 'lastName', 'email'],
+            through: { attributes: [] }
+          }
+        ],
+        order: [['name', 'ASC']]
+      });
+    }
+    
     res.json(clubs);
   } catch (error) {
     console.error('Error fetching clubs:', error);
@@ -61,9 +97,22 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-// Get club by ID
+// Update "Get club by ID" to check access
 router.get('/:id', authenticateToken, async (req, res) => {
   try {
+    // Check if user has access to this club
+    if (!req.user.isGlobalAdmin) {
+      const { isClubAdmin, isClubVolunteer } = require('../middleware/auth');
+      const clubId = req.params.id;
+      
+      const hasAdminAccess = await isClubAdmin(req.user.id, clubId);
+      const hasVolunteerAccess = await isClubVolunteer(req.user.id, clubId);
+      
+      if (!hasAdminAccess && !hasVolunteerAccess) {
+        return res.status(403).json({ message: 'Access denied to this club' });
+      }
+    }
+    
     const club = await Club.findByPk(req.params.id, {
       include: [
         { 

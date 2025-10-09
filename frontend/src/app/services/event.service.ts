@@ -72,6 +72,10 @@ export class EventService {
   getEventSummary(eventId: string): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/${eventId}/summary`);
   }
+ 
+  getUserClubs(): Observable<any[]> {
+    return this.http.get<any[]>(`${environment.apiUrl}/clubs`);
+  }
 }
 
 

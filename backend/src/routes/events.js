@@ -4,7 +4,8 @@ const multer = require('multer');
 const path = require('path');
 const QRCode = require('qrcode');
 const { Event, ControlPoint, Club, Rider, EventRider, ControlVolunteer, User, Checkin } = require('../models');
-const { authenticateToken, requireClubAdmin } = require('../middleware/auth');
+const { authenticateToken, requireEventClubAdmin, requireEventAccess, getUserClubs } = require('../middleware/auth');
+
 
 const router = express.Router();
 
@@ -25,13 +26,31 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 } // 10MB
 });
 
-// Get all events
+// Update "Get all events" to filter by user access
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const { clubId } = req.query;
     const where = { isActive: true };
     
-    if (clubId) {
+    // Global admins see everything
+    if (!req.user.isGlobalAdmin) {
+      // Get user's accessible clubs
+      const userClubIds = await getUserClubs(req.user.id, false);
+      
+      if (clubId) {
+        // Check if user has access to requested club
+        if (!userClubIds.includes(clubId)) {
+          return res.status(403).json({ message: 'Access denied to this club' });
+        }
+        where.clubId = clubId;
+      } else {
+        // Filter to only user's clubs
+        if (userClubIds.length === 0) {
+          return res.json([]); // No access to any clubs
+        }
+        where.clubId = userClubIds;
+      }
+    } else if (clubId) {
       where.clubId = clubId;
     }
     
@@ -39,9 +58,12 @@ router.get('/', authenticateToken, async (req, res) => {
       where,
       include: [
         { model: Club, attributes: ['id', 'name', 'logo'] },
-        { model: ControlPoint, as: 'controlPoints', order: [['sequence', 'ASC']] }
+        { model: ControlPoint, as: 'controlPoints' }
       ],
-      order: [['startTime', 'DESC']]
+      order: [
+        ['startTime', 'DESC'],
+        [{ model: ControlPoint, as: 'controlPoints' }, 'sequence', 'ASC']
+      ]
     });
     
     res.json(events);
@@ -51,9 +73,10 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-// Get event by ID
-router.get('/:id', authenticateToken, async (req, res) => {
+// Update "Get event by ID" to check access
+router.get('/:id', authenticateToken, requireEventAccess, async (req, res) => {
   try {
+    // Event is already loaded and verified in middleware
     const event = await Event.findByPk(req.params.id, {
       include: [
         { model: Club, attributes: ['id', 'name', 'logo'] },
@@ -72,7 +95,7 @@ router.get('/:id', authenticateToken, async (req, res) => {
         {
           model: Rider,
           as: 'riders',
-          through: { attributes: ['status'] }
+          through: { attributes: ['status', 'id'] }
         }
       ],
       order: [[{ model: ControlPoint, as: 'controlPoints' }, 'sequence', 'ASC']]
@@ -89,8 +112,9 @@ router.get('/:id', authenticateToken, async (req, res) => {
   }
 });
 
-// Create event
-router.post('/', authenticateToken, requireClubAdmin, upload.fields([
+
+// Update "Create event" - use requireEventClubAdmin
+router.post('/', authenticateToken, upload.fields([
   { name: 'picture', maxCount: 1 },
   { name: 'gpxFile', maxCount: 1 }
 ]), async (req, res) => {
@@ -110,6 +134,16 @@ router.post('/', authenticateToken, requireClubAdmin, upload.fields([
     
     if (!clubId || !name || !distance || !startTime || !timeLimit) {
       return res.status(400).json({ message: 'Missing required fields' });
+    }
+
+    // Check if user has admin access to this club
+    if (!req.user.isGlobalAdmin) {
+      const { isClubAdmin } = require('../middleware/auth');
+      const hasAccess = await isClubAdmin(req.user.id, clubId);
+      
+      if (!hasAccess) {
+        return res.status(403).json({ message: 'Club admin access required' });
+      }
     }
 
     const event = await Event.create({
@@ -135,7 +169,7 @@ router.post('/', authenticateToken, requireClubAdmin, upload.fields([
 });
 
 // Update event
-router.put('/:id', authenticateToken, requireClubAdmin, upload.fields([
+router.put('/:id', authenticateToken, requireEventClubAdmin, upload.fields([
   { name: 'picture', maxCount: 1 },
   { name: 'gpxFile', maxCount: 1 }
 ]), async (req, res) => {
@@ -188,7 +222,7 @@ router.put('/:id', authenticateToken, requireClubAdmin, upload.fields([
 });
 
 // Delete event
-router.delete('/:id', authenticateToken, requireClubAdmin, async (req, res) => {
+router.delete('/:id', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const event = await Event.findByPk(req.params.id);
     
@@ -205,7 +239,7 @@ router.delete('/:id', authenticateToken, requireClubAdmin, async (req, res) => {
 });
 
 // Add control point to event
-router.post('/:id/control-points', authenticateToken, requireClubAdmin, async (req, res) => {
+router.post('/:id/control-points', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const {
       name,
@@ -251,7 +285,7 @@ router.post('/:id/control-points', authenticateToken, requireClubAdmin, async (r
 });
 
 // Update control point
-router.put('/:eventId/control-points/:controlId', authenticateToken, requireClubAdmin, async (req, res) => {
+router.put('/:eventId/control-points/:controlId', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const controlPoint = await ControlPoint.findByPk(req.params.controlId);
     
@@ -299,7 +333,7 @@ router.put('/:eventId/control-points/:controlId', authenticateToken, requireClub
 });
 
 // Delete control point
-router.delete('/:eventId/control-points/:controlId', authenticateToken, requireClubAdmin, async (req, res) => {
+router.delete('/:eventId/control-points/:controlId', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const controlPoint = await ControlPoint.findByPk(req.params.controlId);
     
@@ -316,7 +350,7 @@ router.delete('/:eventId/control-points/:controlId', authenticateToken, requireC
 });
 
 // Assign volunteer to control point
-router.post('/:eventId/control-points/:controlId/volunteers', authenticateToken, requireClubAdmin, async (req, res) => {
+router.post('/:eventId/control-points/:controlId/volunteers', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const { volunteerId } = req.body;
     const { controlId } = req.params;
@@ -346,7 +380,7 @@ router.post('/:eventId/control-points/:controlId/volunteers', authenticateToken,
 });
 
 // Remove volunteer from control point
-router.delete('/:eventId/control-points/:controlId/volunteers/:volunteerId', authenticateToken, requireClubAdmin, async (req, res) => {
+router.delete('/:eventId/control-points/:controlId/volunteers/:volunteerId', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const { controlId, volunteerId } = req.params;
     
@@ -367,7 +401,7 @@ router.delete('/:eventId/control-points/:controlId/volunteers/:volunteerId', aut
 });
 
 // Add rider to event
-router.post('/:id/riders', authenticateToken, requireClubAdmin, async (req, res) => {
+router.post('/:id/riders', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const { riderId } = req.body;
     const eventId = req.params.id;
@@ -393,7 +427,7 @@ router.post('/:id/riders', authenticateToken, requireClubAdmin, async (req, res)
 });
 
 // Bulk upload riders
-router.post('/:id/riders/bulk', authenticateToken, requireClubAdmin, async (req, res) => {
+router.post('/:id/riders/bulk', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const { riders } = req.body;
     const eventId = req.params.id;
@@ -420,7 +454,7 @@ router.post('/:id/riders/bulk', authenticateToken, requireClubAdmin, async (req,
 });
 
 // Remove rider from event
-router.delete('/:eventId/riders/:riderId', authenticateToken, requireClubAdmin, async (req, res) => {
+router.delete('/:eventId/riders/:riderId', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const { eventId, riderId } = req.params;
     
@@ -441,7 +475,7 @@ router.delete('/:eventId/riders/:riderId', authenticateToken, requireClubAdmin, 
 });
 
 // Get event riders
-router.get('/:id/riders', authenticateToken, async (req, res) => {
+router.get('/:id/riders', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const eventRiders = await EventRider.findAll({
       where: { eventId: req.params.id },
@@ -459,7 +493,7 @@ router.get('/:id/riders', authenticateToken, async (req, res) => {
   }
 });
 
-router.put('/:eventId/riders/:eventRiderId/status', authenticateToken, requireClubAdmin, async (req, res) => {
+router.put('/:eventId/riders/:eventRiderId/status', authenticateToken, requireEventClubAdmin, async (req, res) => {
   try {
     const { eventRiderId } = req.params;
     const { status } = req.body;

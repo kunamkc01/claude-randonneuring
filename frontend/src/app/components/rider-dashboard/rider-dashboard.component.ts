@@ -135,14 +135,28 @@ export class RiderDashboardComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Update the hasAnalytics method with proper type handling
+  hasAnalytics(): boolean {
+    return !!(this.analytics && 
+            this.analytics.overall && 
+            this.analytics.overall.totalDistance !== undefined);
+  }
+
   loadAnalytics(eventId: string): void {
     this.loadingAnalytics = true;
+    
     
     this.checkinService.getRiderAnalytics(this.rider.id, eventId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (analytics) => {
-          this.analytics = analytics;
+          if (analytics && analytics.overall) {
+              this.analytics = analytics;
+            } else {
+              // Not enough data for analytics
+              this.analytics = null;
+              console.log('Insufficient data for analytics:', analytics?.message);
+            }
           this.loadingAnalytics = false;
         },
         error: (error) => {

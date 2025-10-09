@@ -39,6 +39,7 @@ app.use('/api/clubs', require('./routes/clubs'));
 app.use('/api/events', require('./routes/events'));
 app.use('/api/riders', require('./routes/riders'));
 app.use('/api/checkins', require('./routes/checkins'));
+app.use('/api/route-parser', require('./routes/routeParser'));
 
 // Health check
 app.get('/health', (req, res) => {
